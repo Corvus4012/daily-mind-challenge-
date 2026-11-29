@@ -66,6 +66,7 @@ Thêm dòng mới khi người dùng chỉ ra lỗi của đề, hoặc khi mộ
   - (24/11) Ngoại tác: hiểu cơ chế bằng lời nhưng không lượng hoá (1 xe thêm làm x xe chậm 1/100 phút). Đọc "tổng" thành trung bình mỗi người.
   - (25/11) Trộn điều kiện cần với đủ ("chỉ A mới B" ⇒ "A thì B"). Có chuỗi suy luận đúng ở câu 4 nhưng không dùng lại cho (e) ở câu 1 (self_check lặp). Phản ví dụ vẫn trả lời bằng nhận xét chung (lần 3).
   - (26/11) Khi nghi đề sai, người học chuyển sang tranh luận đề thay vì làm theo cách đọc chặt nhất; nên khuyến khích "ghi chú nghi ngờ + vẫn làm theo nghĩa chữ".
+  - (29/11) Mạnh: tỉ lệ nền / dương tính giả L3, 0 gợi ý, đếm theo số người gọn và đúng. Còn thiếu: so phương án bằng phép đổi trực tiếp (thêm X ca hại này để bớt Y ca hại kia).
 - Cách phản hồi hợp: thẳng, chỉ ra cơ chế; thích được giải nghĩa nền tảng khi gặp domain lạ (đã xin bổ túc kinh tế ngày 19/10).
 
 ## Ghi chú hệ thống (chờ trao đổi qua /discuss)
