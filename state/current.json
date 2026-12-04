@@ -1,50 +1,49 @@
 {
-  "date": "2026-11-29",
-  "pool_id": "20261108-d02-eb0c7b",
-  "domain_id": 2,
+  "date": "2026-12-04",
+  "pool_id": "20261025-d07-f3c7e7",
+  "domain_id": 7,
   "tag": "reason",
-  "level": 3,
+  "level": 2,
   "base_level": 4,
   "rolled_level": 5,
-  "level_mode": "wildcard",
-  "est_minutes": 14,
-  "format": "model",
+  "level_mode": "stretch",
+  "est_minutes": 9,
+  "format": "spot-flaw",
   "skills": [
-    "conditional_prob",
-    "base_rate",
-    "interpret_result"
+    "consistency_check",
+    "hidden_premise"
   ],
-  "challenge_md": "Một thành phố có **100.000 người** cần sàng lọc một bệnh có tỉ lệ mắc **1%**. Có hai xét nghiệm (giả định của đề; kết quả hai xét nghiệm độc lập với nhau khi đã biết người đó có bệnh hay không):\n- **A** (rẻ): phát hiện đúng 90% người có bệnh; báo dương tính nhầm ở 5% người không bệnh.\n- **B** (đắt): phát hiện đúng 80% người có bệnh; báo dương tính nhầm ở 2% người không bệnh.\n\nQuy trình: mọi người làm A; ai dương tính với A thì làm thêm B.\n\n**Câu hỏi**\n1. Trong 100.000 người, có bao nhiêu người dương tính với A? Trong số đó, bao nhiêu phần thật sự có bệnh? (Ghi số người ở từng nhóm.)\n2. Trong số người dương tính với **cả A và B**, bao nhiêu phần thật sự có bệnh?\n3. Có bao nhiêu người có bệnh bị bỏ sót (không được kết luận dương tính cả hai), chia theo bị sót ở bước A và ở bước B?\n4. So hai chính sách: (P1) điều trị mọi người dương tính với A; (P2) chỉ điều trị người dương tính với cả A và B. Với mỗi chính sách, có bao nhiêu người không bệnh bị điều trị và bao nhiêu người có bệnh không được điều trị? Nếu điều trị nhầm gây hại nhẹ còn bỏ sót gây hại nặng, chính sách nào hợp hơn? Dùng số để trả lời.",
+  "challenge_md": "Một quỹ học bổng công bố ba nguyên tắc, áp dụng theo đúng thứ tự:\n1. Chỉ xét học sinh có điểm trung bình từ 7,0 trở lên.\n2. Trong số người đủ điều kiện, ưu tiên người có thu nhập bình quân đầu người của gia đình thấp hơn.\n3. Mỗi xã nhận tối đa 1 suất.\n\nNăm nay có 2 suất. Hồ sơ (giả định của đề; thu nhập tính bằng triệu đồng/người/tháng):\n\n| Học sinh | Điểm TB | Thu nhập | Xã |\n|---|---|---|---|\n| An | 8,5 | 1,2 | M |\n| Bình | 6,8 | 0,9 | N |\n| Chi | 7,2 | 1,0 | M |\n| Dũng | 7,6 | 1,5 | N |\n| Em | 9,0 | 2,0 | P |\n\nHội đồng trao học bổng cho An và Dũng.\n\n**Câu hỏi**\n1. Áp dụng đúng ba nguyên tắc, ai nhận 2 suất? Ghi từng bước loại hoặc chọn.\n2. Quyết định của hội đồng mâu thuẫn với nguyên tắc nào, ở hồ sơ nào? Viết thêm một tiêu chí (một câu) và nói nó được chen vào bước nào, sao cho bộ nguyên tắc mới, áp dụng cho cả 5 hồ sơ, cho ra đúng An và Dũng.\n3. Một thành viên phản đối: *\"Nguyên tắc 2 ưu tiên người khó khăn nhất, Bình nghèo nhất nên phải được chọn.\"* Lập luận này sai ở đâu?",
   "hints": [
-    "Bắt đầu bằng bảng đếm: 1.000 người bệnh và 99.000 người không bệnh; rồi tách mỗi nhóm theo kết quả A.",
-    "Bước B chỉ áp cho nhóm dương tính với A; tách tiếp hai nhóm con theo kết quả B.",
-    "Câu 4: đặt hai cột P1 và P2, mỗi cột hai con số: người không bệnh bị điều trị, người có bệnh bị bỏ sót."
+    "Lọc theo nguyên tắc 1 trước, rồi mới xếp theo thu nhập.",
+    "So An với người cùng xã với An.",
+    "Câu 3: nguyên tắc 2 áp dụng cho nhóm người nào?"
   ],
   "hints_revealed": 0,
-  "answer_key_b64": "MS4gQ8OzIGLhu4duaCAxLjAwMDogQSsgbMOgIDkwMCwgQeKIkiBsw6AgMTAwLiBLaMO0bmcgYuG7h25oIDk5LjAwMDogQSsgbMOgIDQuOTUwLiBU4buVbmcgQSsgPSA1Ljg1MDsgdOG7iSBs4buHIGPDsyBi4buHbmggPSA5MDAvNS44NTAg4omIIDE1LDQlLgoyLiBUcm9uZyA1Ljg1MCBuZ8aw4budaSBBKzogbmfGsOG7nWkgYuG7h25oIEIrID0gOTAwIMOXIDAsOCA9IDcyMDsgbmfGsOG7nWkga2jDtG5nIGLhu4duaCBCKyA9IDQuOTUwIMOXIDAsMDIgPSA5OS4gQStCKyA9IDgxOTsgY8OzIGLhu4duaCA3MjAvODE5IOKJiCA4Nyw5JS4KMy4gQuG7iyBzw7N0IOG7nyBixrDhu5tjIEE6IDEwMC4gQuG7iyBzw7N0IOG7nyBixrDhu5tjIEI6IDkwMCDiiJIgNzIwID0gMTgwLiBU4buVbmcgMjgwIG5nxrDhu51pIGPDsyBi4buHbmggYuG7iyBi4buPIHPDs3QgKDI4JSkuCjQuIFAxOiDEkWnhu4F1IHRy4buLIG5o4bqnbSA0Ljk1MCBuZ8aw4budaSBraMO0bmcgYuG7h25oOyBi4buPIHPDs3QgMTAwIG5nxrDhu51pIGPDsyBi4buHbmguIFAyOiDEkWnhu4F1IHRy4buLIG5o4bqnbSA5OTsgYuG7jyBzw7N0IDI4MC4gUDIgxJHhu5VpIDE4MCBjYSBi4buPIHPDs3QgdGjDqm0gbOG6pXkgdmnhu4djIHRyw6FuaCA0Ljg1MSBjYSDEkWnhu4F1IHRy4buLIG5o4bqnbS4gTuG6v3UgYuG7jyBzw7N0IG7hurduZyBoxqFuIG5oaeG7gXUgc28gduG7m2kgxJFp4buBdSB0cuG7iyBuaOG6p20gKHbDrSBk4bulIG7hurduZyBoxqFuIGtob+G6o25nIDI3IGzhuqduIHRy4bufIGzDqm4sIHbDrCA0Ljg1MS8xODAg4omIIDI3KSwgUDEgaOG7o3AgaMahbjsgbuG6v3UgxJFp4buBdSB0cuG7iyBuaOG6p20gY8WpbmcgxJHDoW5nIGvhu4MgdGjDrCBQMiBo4bujcCBoxqFuLiBDw6J1IHRy4bqjIGzhu51pIMSR4bqhdCBraGkgbsOqdSDEkcO6bmcgcGjDqXAgxJHhu5VpIG7DoHkgYuG6sW5nIHPhu5EgdsOgIGvhur90IGx14bqtbiB0aGVvIGdp4bqjIMSR4buLbmggduG7gSBt4bupYyBo4bqhaSBuZ8aw4budaSBo4buNYyBuw6p1IHJhLg==",
-  "rubric_b64": "Q8OidSAxOiDDtCB0aGVuIGNo4buRdCBsw6AgNS44NTAgbmfGsOG7nWkgQSsgdsOgIOKJiCAxNSw0JTsgw7QgdGjGsOG7nW5nIGzDoCA5MDAgLyA0Ljk1MC4gw4FwIGNodeG6qW4gY2jhuqVtIGLhuqNuZy4KQ8OidSAyIMSR4bqhdDog4omIIDg3LDklIChnaGkgc+G7kSBuZ8aw4budaSA3MjAgdsOgIDk5IGzDoCDEkWnhu4NtIGPhu5luZywgY2jhu4kgZ2hpIHThu4kgbOG7hyBjw7MgcGjDqXAgdMOtbmggY8WpbmcgxJHhuqF0KS4gTOG7l2kgZMOieSBjaHV54buBbiB04burIGPDonUgMTogY2jhuqVtIHRoZW8gcGjGsMahbmcgcGjDoXAuCkPDonUgMyDEkeG6oXQ6IDEwMCDhu58gQSwgMTgwIOG7nyBCLCB04buVbmcgMjgwLgpDw6J1IDQ6IMO0IHRoZW4gY2jhu5F0IGzDoCAoaSkgNCBjb24gc+G7kSBQMSAoNC45NTA7IDEwMCksIFAyICg5OTsgMjgwKSwgKGlpKSBzbyBzw6FuaCBi4bqxbmcgc+G7kSAoxJHDoW5oIMSR4buVaSAxODAgYuG7jyBzw7N0IGzhuqV5IDQuODUxIMSRaeG7gXUgdHLhu4sgbmjhuqdtLCBob+G6t2MgdMawxqFuZyDEkcawxqFuZykgdsOgIGvhur90IGx14bqtbiBuaOG6pXQgcXXDoW4gduG7m2kgZ2nhuqMgxJHhu4tuaCBt4bupYyBo4bqhaS4gxJDhuqF0OiBj4bqjIGhhaS4gTeG7mXQgcGjhuqduOiDEkcO6bmcgc+G7kSBtw6Aga+G6v3QgbHXhuq1uIGtow7RuZyBk4buxYSB0csOqbiBz4buRLiBDaOG6pXAgbmjhuq1uIGNo4buNbiBQMSBob+G6t2MgUDIgbuG6v3UgbOG6rXAgbHXhuq1uIG5o4bqldCBxdcOhbi4KQuG6q3kgY2jDrW5oOiBjb2kgOTAlICjEkeG7mSBuaOG6oXkpIGzDoCB4w6FjIHN14bqldCBjw7MgYuG7h25oIGtoaSBkxrDGoW5nIHTDrW5oOyBxdcOqbiBuZ8aw4budaSBi4buLIHPDs3Qg4bufIGLGsOG7m2MgQi4KR+G7mXA6IGNvcnJlY3QgPSBt4buNaSBjw6J1IMSR4bqhdCwgaG/hurdjIDMgxJHhuqF0ICsgMSBt4buZdCBwaOG6p247IHBhcnRpYWwgPSAx4oCTMyBjw6J1IMSR4bqhdDsgaW5jb3JyZWN0ID0ga2jDtG5nIGPDonUgbsOgbyDEkeG6oXQu",
+  "answer_key_b64": "MS4gTmd1ecOqbiB04bqvYyAxIGxv4bqhaSBCw6xuaCAoNiw4KS4gQ8OybiBBbiwgQ2hpLCBExaluZywgRW0uIFjhur9wIHRoZW8gdGh1IG5o4bqtcCB0xINuZyBk4bqnbjogQ2hpIDEsMCAoTSksIEFuIDEsMiAoTSksIETFqW5nIDEsNSAoTiksIEVtIDIsMCAoUCkuIENo4buNbiBDaGk7IEFuIGLhu4sgbG/huqFpIHbDrCB4w6MgTSDEkcOjIGPDsyBzdeG6pXQgKG5ndXnDqm4gdOG6r2MgMyk7IGNo4buNbiBExaluZy4gS+G6v3QgcXXhuqM6IENoaSB2w6AgRMWpbmcuCjIuIE3DonUgdGh14bqrbiB24bubaSBuZ3V5w6puIHThuq9jIDIg4bufIGjhu5Mgc8ahIEFuIHbDoCBDaGk6IGPDuW5nIHjDoyBNLCBDaGkgdGh1IG5o4bqtcCB0aOG6pXAgaMahbiAoMSwwIDwgMSwyKSBuw6puIHBo4bqjaSDEkcaw4bujYyBjaOG7jW4gdHLGsOG7m2MgQW4uIFRpw6p1IGNow60gbmfhuqdtIGPDsyB0aOG7gyBsw6A6ICJHaeG7r2Egbmjhu69uZyBuZ8aw4budaSBjw7luZyB4w6MsIMawdSB0acOqbiDEkWnhu4NtIHRydW5nIGLDrG5oIGNhbyBoxqFuIiAoQW4gOCw1ID4gQ2hpIDcsMikuIENo4bqlcCBuaOG6rW4gbeG7jWkgdGnDqnUgY2jDrSBraGnhur9uIEFuIHRo4bqvbmcgQ2hpIG3DoCB24bqrbiBnaeG7ryBExaluZywgdsOtIGThu6UgIsawdSB0acOqbiDEkWnhu4NtIGNhbyBoxqFuIHRyxrDhu5tjLCBy4buTaSBt4bubaSB4w6l0IHRodSBuaOG6rXAiIOKAlCBuaMawbmcga2hpIMSRw7MgRW0gKDksMCkgc+G6vSBsw6puIHRyxrDhu5tjIETFqW5nLCBuw6puIHRpw6p1IGNow60ga2nhu4N1IG7DoHkgcGjhuqNpIGtp4buDbSBs4bqhaSB24bubaSBj4bqjIGRhbmggc8OhY2guCjMuIE5ndXnDqm4gdOG6r2MgMiBjaOG7iSB44bq/cCBo4bqhbmcgbmfGsOG7nWkgxJHDoyBxdWEgbmd1ecOqbiB04bqvYyAxOyBCw6xuaCBi4buLIGxv4bqhaSDhu58gYsaw4bubYyAxIG7Dqm4ga2jDtG5nIMSRxrDhu6NjIMSRxrBhIHbDoG8gc28gc8OhbmggdGh1IG5o4bqtcC4gTmfGsOG7nWkgcGjhuqNuIMSR4buRaSBi4buPIHF1YSB0aOG7qSB04buxIMOhcCBk4bulbmcu",
+  "rubric_b64": "Q8OidSAxIMSR4bqhdDogQ2hpIHbDoCBExaluZywgY8OzIGLGsOG7m2MgbG/huqFpIELDrG5oIChOVDEpIHbDoCBsb+G6oWkgQW4gZG8gTlQzLiBN4buZdCBwaOG6p246IMSRw7puZyBr4bq/dCBxdeG6oywgdGhp4bq/dSBixrDhu5tjLCBob+G6t2MgxJHDum5nIGLGsOG7m2MgbcOgIHNhaSBt4buZdCBuZ8aw4budaS4KQ8OidSAyOiBjaOG6pXAgbmjhuq1uIG3hu41pIHRpw6p1IGNow60gY2hvIHJhIMSRw7puZyB7QW4sIETFqW5nfSBraGkga2nhu4NtIHRyw6puIGPhuqMgNSBo4buTIHPGoSAoduG7iyB0csOtIGNoZW4gcGjhuqNpIG7Ds2kgcsO1KTsgdOG7qyBjaOG7kWkgdGnDqnUgY2jDrSDEkeG6qXkgRW0gbMOqbi4gw5QgdGhlbiBjaOG7kXQgbMOgIChpKSBjaOG7iSByYSBtw6J1IHRodeG6q24gTlQyIOG7nyBj4bq3cCBBbuKAk0NoaTsgKGlpKSBt4buZdCB0acOqdSBjaMOtIGzDoG0gcXV54bq/dCDEkeG7i25oIG5o4bqldCBxdcOhbiBWw4AgxJHDoyDEkcaw4bujYyBraeG7g20gduG7m2kgY+G6oyBkYW5oIHPDoWNoICh24bqrbiByYSBBbiArIETFqW5nKS4gxJDhuqF0OiBj4bqjIGhhaS4gTeG7mXQgcGjhuqduOiAoaSkgxJHDum5nLCB0acOqdSBjaMOtIMSR4buBIHh14bqldCBsw6BtIHRoYXkgxJHhu5VpIG5nxrDhu51pIHRo4bupIGhhaSAodsOtIGThu6UgIsawdSB0acOqbiDEkWnhu4NtIGNhbyIga2hp4bq/biBFbSB0aOG6r25nIETFqW5nKSBtw6Aga2jDtG5nIG5o4bqtbiByYS4KQ8OidSAzIMSR4bqhdDogbsOqdSBOVDIgY2jhu4kgw6FwIGThu6VuZyBzYXUgTlQxIC8gQsOsbmggxJHDoyBi4buLIGxv4bqhaS4KQuG6q3kgY2jDrW5oOiB0acOqdSBjaMOtIG5n4bqnbSAixrB1IHRpw6puIMSRaeG7g20gY2FvIiBuw7NpIGNodW5nLCBraMO0bmcga2nhu4NtIGzhuqFpIHbhu5tpIEVtLgpH4buZcDogY29ycmVjdCA9IG3hu41pIGPDonUgxJHhuqF0LCBob+G6t2MgMiDEkeG6oXQgKyAxIG3hu5l0IHBo4bqnbjsgcGFydGlhbCA9IDHigJMyIGPDonUgxJHhuqF0OyBpbmNvcnJlY3QgPSBraMO0bmcgY8OidSBuw6BvIMSR4bqhdC4=",
   "review": {
-    "solver_model": "opus",
+    "solver_model": "sonnet",
     "first_solve_match": true,
-    "revised": false,
+    "revised": true,
     "issues": [
       {
         "type": "ambiguity",
-        "severity": 1,
-        "detail": "câu 2 tỉ lệ hay số người; rubric nhận cả hai"
+        "severity": 2,
+        "detail": "câu 2 không nói tiêu chí chen ở bước nào và phải tái tạo cả An+Dũng"
       },
       {
         "type": "answer_error",
         "severity": 1,
-        "detail": "rubric nhắc 95% không có trong đề — đã sửa"
+        "detail": "rubric chưa nói chấp nhận mọi tiêu chí cho ra {An, Dũng}"
       },
       {
-        "type": "level_mismatch",
+        "type": "bias",
         "severity": 1,
-        "detail": "phản biện chấm L3"
+        "detail": "'có lẽ đã ngầm dùng tiêu chí' gợi hướng"
       }
     ]
   },
-  "status": "submitted",
+  "status": "open",
   "extra": false
 }
