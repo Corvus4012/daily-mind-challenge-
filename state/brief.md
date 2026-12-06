@@ -1,10 +1,11 @@
-Reflect đến ngày 2026-11-29
+Reflect đến ngày 2026-12-06
 
 ## Chấm lại
 - 17/11 (Gemini, partial): từng câu đồng ý (1, 2, 4 đạt; 3 một phần vì (c) chung chung, (d) ngưỡng "> 0" không tính nhiễu). Gemini gộp sai: 3 đạt + 1 một phần = correct. Đã đưa vào hộp thư để người dùng quyết.
 - 24/11 (Gemini, partial): kết quả giữ nguyên, nhưng Gemini sai 3 chỗ: câu 1 tự suy ra tổng 60.000 người học không viết; câu 2 gọi 19,17 phút là sai (thực ra = 57.500/3.000); câu 4 bịa ý "neo ở đường A". Đúng ra: 1 một phần, 2 một phần, 3 đạt, 4 một phần.
 - 25/11 (Gemini, incorrect): đồng ý.
 - 29/11 (Gemini, correct): đồng ý. Câu 4 đúng ra chỉ "một phần" (so bằng tỉ lệ bỏ sót/nhầm, không nêu phép đổi 180 ↔ 4.851), nhưng 3 đạt + 1 một phần vẫn là correct.
+- 04/12 (Gemini, partial): sai. Câu 2 đạt (tiêu chí trong-cùng-xã, kiểm đủ 5 hồ sơ); Gemini bịa "Em bị ảnh hưởng" và gộp sai (2 đạt + 1 một phần đã là correct). Đúng ra correct, 0 gợi ý. Đã đưa vào hộp thư; đã chuyển phần gộp sang code.
 - Đã thêm luật 5 (gộp theo rubric) và 6 (đáp số tương đương) vào GRADER_RULES.
 
 ## Mẫu

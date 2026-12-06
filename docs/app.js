@@ -307,6 +307,12 @@ async function submit() {
     `KỸ NĂNG CỦA ĐỀ: ${(cur.skills || []).join(", ")}`, `HỒ SƠ NGƯỜI HỌC:\n${profile}`,
     `CÂU TRẢ LỜI CỦA NGƯỜI HỌC:\n${answer}`].join("\n\n"), GRADE_SCHEMA);
   g.skills_missed = (g.skills_missed || []).filter((s) => (cur.skills || []).includes(s));
+  if (cur.tag !== "explore" && g.questions?.length) {
+    // Gộp chuẩn của mọi rubric: correct = mọi câu đạt hoặc thiếu đúng 1 câu "một phần"; partial = ≥1 đạt; incorrect = không câu nào đạt.
+    const v = g.questions.map((q) => q.verdict);
+    const dat = v.filter((x) => x === "đạt").length, mot = v.filter((x) => x === "một phần").length;
+    g.result = dat === v.length || (dat === v.length - 1 && mot === 1) ? "correct" : dat > 0 ? "partial" : "incorrect";
+  }
   const grading = g.questions.map((q) => `${q.label}: ${q.verdict} — ${q.comment}`).join("\n");
   await closeChallenge(cur, g, {user_answer: answer, grading, feedback: {...g, model}, grader: `gemini:${model}`});
   localStorage.removeItem(`dmc.draft.${cur.pool_id}`);

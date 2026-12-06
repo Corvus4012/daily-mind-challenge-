@@ -67,10 +67,12 @@ Thêm dòng mới khi người dùng chỉ ra lỗi của đề, hoặc khi mộ
   - (25/11) Trộn điều kiện cần với đủ ("chỉ A mới B" ⇒ "A thì B"). Có chuỗi suy luận đúng ở câu 4 nhưng không dùng lại cho (e) ở câu 1 (self_check lặp). Phản ví dụ vẫn trả lời bằng nhận xét chung (lần 3).
   - (26/11) Khi nghi đề sai, người học chuyển sang tranh luận đề thay vì làm theo cách đọc chặt nhất; nên khuyến khích "ghi chú nghi ngờ + vẫn làm theo nghĩa chữ".
   - (29/11) Mạnh: tỉ lệ nền / dương tính giả L3, 0 gợi ý, đếm theo số người gọn và đúng. Còn thiếu: so phương án bằng phép đổi trực tiếp (thêm X ca hại này để bớt Y ca hại kia).
+  - (04/12) Tiến bộ ở consistency_check: tự đưa tiêu chí hẹp (chỉ trong cùng xã) và kiểm lại với người ngoài cuộc (Em), đúng chỗ bài 25/10 từng hụt. Cách diễn đạt còn gọn quá, nên viết hẳn kết quả sau khi chen tiêu chí.
 - Cách phản hồi hợp: thẳng, chỉ ra cơ chế; thích được giải nghĩa nền tảng khi gặp domain lạ (đã xin bổ túc kinh tế ngày 19/10).
 
 ## Ghi chú hệ thống (chờ trao đổi qua /discuss)
 - (25/10) Tác vụ tự động chạy trong phiên chính lần đầu: chạy được, push thành công (+4 đề).
 - (01/11) Reflect chấm bài 31/10 là partial, không đồng ý nâng lên correct sau appeal. Nếu theo reflect thì level nền là 3, không phải 4. Lịch sử chưa sửa.
+- (06/12) Gemini gộp sai 2 lần (17/11, 04/12) dù đã có luật; phần gộp giờ tính bằng code trong docs/app.js.
 - (26/11) Đề xuất hạ level nền 4 → 3 và nâng 17/11 lên "đạt": chờ người dùng trả lời trong hộp thư.
 - (01/11) Base level 4 nhưng 4 đề còn trong pool đều L2 (lệch 2 bậc, pick không dùng được) → ngày nào cũng phải sinh đề tại chỗ cho tới khi pool có đề L3–5.

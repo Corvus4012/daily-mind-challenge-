@@ -62,3 +62,8 @@ Ví dụ cùng cấu trúc: "Chỉ người có vé mới được vào sân" �
 - **17/11: đề nghị nâng "một phần" → "đạt".** Gemini chấm câu 1, 2, 4 đạt, câu 3 một phần; theo dòng "Gộp" của rubric (3 đạt + 1 một phần = đạt) kết quả phải là "đạt" (vẫn tính đã dùng 3 gợi ý). Gemini gộp sai. Trả lời "đồng ý" thì tôi sửa lịch sử lần chạy tới.
 - 24/11: giữ "một phần", nhưng chấm lại từng câu khác Gemini: câu 1 một phần (ghi tổng 20 phút, đề hỏi 60.000), câu 2 một phần (19,17 phút là **đúng**: bằng 57.500 ÷ 3.000, bạn tính trung bình thay vì tổng; thiếu con số ngoại tác 1/100 phút mỗi xe), câu 4 một phần (Gemini gán cho bạn ý "thời gian bị neo ở đường A" mà bài không viết). Đã thêm luật cho Gemini: đáp số tương đương không được gọi là sai.
 - 25/11: đồng ý "chưa đạt".
+
+## 2026-12-06 — Chấm lại (Claude)
+- **04/12: đề nghị nâng "một phần" → "đạt".** Câu 2 bạn làm đúng: tiêu chí "trong cùng một xã, ưu tiên điểm cao hơn", chen ở bước 3, áp cho cả 5 hồ sơ vẫn ra An + Dũng (Em ở xã khác nên không bị ảnh hưởng, đúng như bạn ghi "bước 2 đã sàng Em"). Gemini nói Em bị đẩy lên là sai. Kể cả theo chấm của Gemini (2 đạt + 1 một phần) kết quả cũng đã phải là "đạt": Gemini gộp sai lần thứ hai.
+- Đã sửa web app: kết quả gộp giờ do code tính từ đánh giá từng câu, Gemini không tự quyết nữa.
+- Vẫn chờ bạn trả lời các mục 26/11 (hạ level nền về 3, nâng 17/11 lên "đạt"). Trả lời "đồng ý" ở đây là tôi sửa cả 17/11 và 04/12.
