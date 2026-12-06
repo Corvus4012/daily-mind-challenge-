@@ -76,9 +76,13 @@
     "model": "gemini-flash-lite-latest"
   },
   "grader": "gemini:gemini-flash-lite-latest",
-  "result": "partial",
-  "skills_missed": [
-    "consistency_check"
-  ],
-  "notes": "Điểm mạnh: Bám sát trình tự loại trừ của đề. Mẫu lỗi: Đưa ra tiêu chí mới nhưng không kiểm tra tác động lan truyền lên toàn bộ danh sách."
+  "result": "correct",
+  "skills_missed": [],
+  "notes": "Điểm mạnh: Bám sát trình tự loại trừ của đề. Mẫu lỗi: Đưa ra tiêu chí mới nhưng không kiểm tra tác động lan truyền lên toàn bộ danh sách.",
+  "regrade": {
+    "by": "claude",
+    "date": "2026-12-06",
+    "result": "correct",
+    "reason": "Gemini gộp sai (rubric: đủ câu đạt trừ 1 câu một phần = đạt); người dùng đồng ý."
+  }
 }

@@ -81,9 +81,13 @@
     "model": "gemini-flash-lite-latest"
   },
   "grader": "gemini:gemini-flash-lite-latest",
-  "result": "partial",
-  "skills_missed": [
-    "experiment_design"
-  ],
-  "notes": "Điểm mạnh: Lập luận toán học ở câu 1 và 2 rất chắc chắn, ý tưởng thiết kế phân tầng ở câu 3a chính xác. Mẫu lỗi: Phần (c) và (d) của câu thiết kế phép thử bị lướt qua ý định lượng."
+  "result": "correct",
+  "skills_missed": [],
+  "notes": "Điểm mạnh: Lập luận toán học ở câu 1 và 2 rất chắc chắn, ý tưởng thiết kế phân tầng ở câu 3a chính xác. Mẫu lỗi: Phần (c) và (d) của câu thiết kế phép thử bị lướt qua ý định lượng.",
+  "regrade": {
+    "by": "claude",
+    "date": "2026-12-06",
+    "result": "correct",
+    "reason": "Gemini gộp sai (rubric: đủ câu đạt trừ 1 câu một phần = đạt); người dùng đồng ý."
+  }
 }
