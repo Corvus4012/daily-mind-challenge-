@@ -1,0 +1,45 @@
+{
+  "id": "20261226-d06-71bd55",
+  "created": "2026-12-26",
+  "domain_id": 6,
+  "level": 3,
+  "tag": "reason",
+  "format": "table",
+  "skills": [
+    "ambiguity_detection",
+    "hidden_premise",
+    "consistency_check"
+  ],
+  "est_minutes": 10,
+  "challenge_md": "Tiệm laptop treo biển (giả định của đề):\n> *\"Miễn phí thay linh kiện và công sửa trong 12 tháng cho lỗi không do va đập từ nhà sản xuất.\"*\n\n**Dữ kiện chốt:** Hạn 12 tháng từ ngày mua; lỗi phần mềm cài sẵn của hãng tính là lỗi NSX. Hai chỗ mơ hồ: (1) **\"Miễn phí\"** gồm *cả công* hay chỉ *tiền linh kiện*; (2) **\"lỗi không do va đập từ NSX\"** là *lỗi do NSX* hay *mọi lỗi không va đập (gồm hao mòn) trên máy chính hãng*.\n\n4 máy chính hãng mua 8 tháng:\n- **A:** lỗi bo mạch NSX (linh kiện + công).\n- **B:** hao mòn pin (linh kiện + công).\n- **C:** vỡ màn do va đập (linh kiện + công).\n- **D:** lỗi phần mềm NSX (chỉ công).\n\n**Câu hỏi**\n1. Lập bảng A–D (*toàn bộ* / *một phần* / *không*) theo cách đọc **lợi tiệm nhất** và **lợi khách nhất**.\n2. Ca nào trùng kết quả ở hai cách đọc? Vì sao?\n3. Viết lại ≤ 2 câu rành mạch (*miễn linh kiện lẫn công 12 tháng từ ngày mua, chỉ lỗi NSX, loại va đập và hao mòn*), kiểm 4 ca.",
+  "hints": [
+    "Tách rõ 2 cặp lựa chọn: tiệm chọn (chỉ miễn tiền linh kiện + chỉ lỗi do NSX), khách chọn (miễn cả linh kiện lẫn công + mọi lỗi không va đập ở máy chính hãng).",
+    "Chú ý khách D ở cách đọc hẹp: không thay linh kiện mà chỉ có công sửa → không được miễn gì.",
+    "Câu 3: dùng chữ 'chỉ áp dụng cho…', nêu rõ 'linh kiện (nếu có) và công sửa', và liệt kê các ngoại lệ."
+  ],
+  "claims": [],
+  "review": {
+    "solver_model": "gemini-pro",
+    "first_solve_match": true,
+    "revised": true,
+    "issues": [
+      {
+        "type": "level_mismatch",
+        "severity": 2,
+        "detail": "gắn L4 nhưng dữ kiện chốt chỉ sẵn 2 điểm mơ hồ → hạ về L3"
+      },
+      {
+        "type": "missing_premise",
+        "severity": 2,
+        "detail": "chưa nêu mốc tính 12 tháng và phạm vi lỗi phần mềm"
+      },
+      {
+        "type": "answer_error",
+        "severity": 2,
+        "detail": "đáp án mẫu câu 3 thiếu chữ 'chỉ' và rubric ô thường 80% của 3 ô"
+      }
+    ]
+  },
+  "answer_b64": "MS4gQuG6o25nIDQga2jDoWNoICjEkeG7gXUgbXVhIDggdGjDoW5nIOKJpCAxMiB0aMOhbmcpOgotIEPDoWNoIMSR4buNYyBo4bq5cCBuaOG6pXQgKGzhu6NpIHRp4buHbTogY2jhu4kgbWnhu4VuIHRp4buBbiBsaW5oIGtp4buHbiwgduG6q24gdMOtbmggY8O0bmc7IGNo4buJIGzhu5dpIGRvIE5TWCwga2jDtG5nIHZhIMSR4bqtcCk6CiAgLSBBOiBtaeG7hW4gcGjDrSBt4buZdCBwaOG6p24gKG1p4buFbiB0aeG7gW4gbGluaCBraeG7h24sIHRy4bqjIGPDtG5nIHPhu61hKS4KICAtIEI6IGtow7RuZyBtaeG7hW4gcGjDrSAoaGFvIG3Dsm4gdOG7sSBuaGnDqm4ga2jDtG5nIHBo4bqjaSBs4buXaSB04burIE5TWCkuCiAgLSBDOiBraMO0bmcgbWnhu4VuIHBow60gKHZhIMSR4bqtcCkuCiAgLSBEOiBraMO0bmcgbWnhu4VuIHBow60gKGNo4buJIGPDsyBjw7RuZyBz4butYSwga2jDtG5nIHRoYXkgbGluaCBraeG7h24pLgotIEPDoWNoIMSR4buNYyBy4buZbmcgbmjhuqV0IChs4bujaSBraMOhY2g6IG1p4buFbiBj4bqjIGxpbmgga2nhu4duIGzhuqtuIGPDtG5nOyBt4buNaSBs4buXaSBraMO0bmcgdmEgxJHhuq1wIGvhu4MgY+G6oyBoYW8gbcOybiDhu58gbcOheSBjaMOtbmggaMOjbmcpOgogIC0gQSwgQiwgRDogbWnhu4VuIHBow60gdG/DoG4gYuG7mS4KICAtIEM6IGtow7RuZyBtaeG7hW4gcGjDrSAodmEgxJHhuq1wKS4KMi4gQ2jhu4kga2jDoWNoICoqQyoqIGPDsyBjw7luZyBr4bq/dCBxdeG6oyDhu58gY+G6oyBoYWkgY8OhY2ggxJHhu41jICjEkeG7gXUgKipraMO0bmcgbWnhu4VuIHBow60qKiksIHbDrCDEkWnhu4F1IGtp4buHbiBsb+G6oWkgdHLhu6sgdmEgxJHhuq1wIGtow7RuZyB0aGF5IMSR4buVaSDhu58gY+G6oyBoYWkgY8OhY2ggxJHhu41jLgozLiBWw60gZOG7pSDEkeG6oXQgKDIgY8OidSk6ICJUcm9uZyAxMiB0aMOhbmcga+G7gyB04burIG5nw6B5IG11YSwgdGnhu4dtIG1p4buFbiBwaMOtIGPhuqMgdGnhu4FuIGxpbmgga2nhu4duIHRoYXkgdGjhur8gKG7hur91IGPDsykgbOG6q24gdGnhu4FuIGPDtG5nIHPhu61hIGNo4buvYSwgdsOgIGNo4buJIMOhcCBk4bulbmcgY2hvIGzhu5dpIChwaOG6p24gY+G7qW5nIGhv4bq3YyBwaOG6p24gbeG7gW0pIHBow6F0IHNpbmggdOG7qyBuaMOgIHPhuqNuIHh14bqldC4gQ2jDrW5oIHPDoWNoIG7DoHkga2jDtG5nIMOhcCBk4bulbmcgY2hvIGjGsCBo4buPbmcgZG8gdmEgxJHhuq1wLCBoYW8gbcOybiB04buxIG5oacOqbiBob+G6t2Mgbmd1ecOqbiBuaMOibiBraMOhYyBuZ2/DoGkgbmjDoCBz4bqjbiB4deG6pXQuIgpLaeG7g20gbOG6oWk6IEEg4oaSIG1p4buFbiBwaMOtIHRvw6BuIGLhu5k7IEIg4oaSIGtow7RuZyBtaeG7hW4gcGjDrSAoaGFvIG3Dsm4pOyBDIOKGkiBraMO0bmcgbWnhu4VuIHBow60gKHZhIMSR4bqtcCk7IEQg4oaSIG1p4buFbiBwaMOtIHRvw6BuIGLhu5kgKGzhu5dpIHBo4bqnbiBt4buBbSB04burIE5TWCwgbWnhu4VuIGPDtG5nKS4=",
+  "rubric_b64": "Q8OidSAxICg4IMO0KTogw5QgdGhlbiBjaOG7kXQgbMOgIEEtdGnhu4dtICht4buZdCBwaOG6p24pLCBCLWtow6FjaCAodG/DoG4gYuG7mSksIEQtdGnhu4dtIChraMO0bmcgbWnhu4VuIHBow60pLCBDLWPhuqMgaGFpIChraMO0bmcgbWnhu4VuIHBow60pLiAzIMO0IHRoxrDhu51uZyBsw6AgQS1raMOhY2ggKHRvw6BuIGLhu5kpLCBCLXRp4buHbSAoa2jDtG5nKSwgRC1raMOhY2ggKHRvw6BuIGLhu5kpLiDEkOG6oXQ6IMSRw7puZyBj4bqjIDUgw7QgdGhlbiBjaOG7kXQgdsOgIOKJpTIvMyDDtCB0aMaw4budbmcuIE3hu5l0IHBo4bqnbjogc2FpIHThu5FpIMSRYSAxIMO0IHRoZW4gY2jhu5F0LCBob+G6t2MgxJHDum5nIG3hu41pIMO0IHRoZW4gY2jhu5F0IG5oxrBuZyA8Mi8zIMO0IHRoxrDhu51uZy4gQ2jGsGEgxJHhuqF0OiBzYWkg4omlMiDDtCB0aGVuIGNo4buRdC4KQ8OidSAyIMSR4bqhdDogY2jhu4kgxJHDum5nIGR1eSBuaOG6pXQga2jDoWNoIEMgKyBnaeG6o2kgdGjDrWNoIHZhIMSR4bqtcCBi4buLIGxv4bqhaSDhu58gY+G6oyBoYWkgY8OhY2ggxJHhu41jLiBN4buZdCBwaOG6p246IMSRw7puZyBDIG5oxrBuZyBnaeG6o2kgdGjDrWNoIGNodW5nIGNodW5nLgpDw6J1IDMgxJHhuqF0OiDiiaQyIGPDonUga2hvw6EgxJHGsOG7o2MgY+G6oyAyIMSRaeG7g20gbcahIGjhu5MgKGNo4buvICdjaOG7iScgbOG7l2kgTlNYIHBo4bqnbiBj4bupbmcvcGjhuqduIG3hu4FtLCBtaeG7hW4gY+G6oyBsaW5oIGtp4buHbiBu4bq/dSBjw7MgbOG6q24gY8O0bmcgdHJvbmcgMTIgdGjDoW5nIHThu6sgbmfDoHkgbXVhLCBsb+G6oWkgdmEgxJHhuq1wIHbDoCBoYW8gbcOybikgVsOAIGtp4buDbSDEkcO6bmcgY+G6oyA0IGtow6FjaCBBICh0b8OgbiBi4buZKSwgQiAoa2jDtG5nKSwgQyAoa2jDtG5nKSwgRCAodG/DoG4gYuG7mSkuIE3hu5l0IHBo4bqnbjogxJHDum5nIMO9IG5oxrBuZyB2aeG6v3QgMyBjw6J1LCBob+G6t2MgdGhp4bq/dSBraeG7g20gY2jhu6luZyDEkeG7pyA0IGtow6FjaCwgaG/hurdjIHPDs3QgMSBuZ2/huqFpIGzhu4cuCkfhu5lwOiBjb3JyZWN0ID0gbeG7jWkgY8OidSDEkeG6oXQsIGhv4bq3YyAyIMSR4bqhdCArIDEgbeG7mXQgcGjhuqduOyBwYXJ0aWFsID0gMeKAkzIgY8OidSDEkeG6oXQgKGhv4bq3YyAwIMSR4bqhdCArIOKJpTIgbeG7mXQgcGjhuqduKTsgaW5jb3JyZWN0ID0gY8OybiBs4bqhaS4="
+}

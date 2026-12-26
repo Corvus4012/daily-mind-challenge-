@@ -1,0 +1,41 @@
+{
+  "id": "20261226-d03-346397",
+  "created": "2026-12-26",
+  "domain_id": 3,
+  "level": 4,
+  "tag": "reason",
+  "format": "model",
+  "skills": [
+    "adverse_selection",
+    "incentives",
+    "equilibrium",
+    "interpret_result"
+  ],
+  "est_minutes": 14,
+  "challenge_md": "Quỹ bảo hiểm xe đạp có **100 người** (giả định của đề), mỗi xe giá **2.000 nghìn đồng**. Quỹ biết tỉ lệ 50/50 nhưng không biết ai thuộc nhóm nào:\n- **50 người cẩn thận:** xác suất mất xe 10%/năm.\n- **50 người ẩu:** xác suất mất xe 50%/năm.\n\n**Dữ kiện chốt:**\n- Xét kỳ vọng 1 năm; không chi phí vận hành; mất tối đa 1 lần/năm; xác suất mất không đổi; chọn **tối đa 1 gói** (không mua: lợi ích ròng = 0).\n- **Tiền đền kỳ vọng** = xác suất mất × mức đền. **Gói Đầy đủ** (đền 2.000): an tâm **100 nghìn**.\n- Chọn phương án có **lợi ích ròng = (tiền đền kỳ vọng + an tâm) − Phí** cao nhất và `≥ 0`. Quỹ hoà vốn khi `P =` tiền đền kỳ vọng TB/người tham gia.\n\n**Câu hỏi**\n1. Đặt phí Gói Đầy đủ `P` hoà vốn cho 100 người. Tính `P`; nhóm nào mua, nhóm nào rút?\n2. Khi nhóm kia rút, phí hoà vốn mới là bao nhiêu? Ai bị loại dù sẵn sàng trả cao hơn tổn thất kỳ vọng của mình?\n3. Giữ Gói Đầy đủ `P = 1.000`, thêm **Gói Nhỏ** (đền 400, phí **50**, an tâm **30 nghìn**); nhân viên tin chỉ người cẩn thận chọn Gói Nhỏ. Tính lợi ích ròng 2 nhóm ở cả 2 gói để kiểm chứng và tính **tổng lãi/lỗ kỳ vọng/năm của toàn quỹ** (nghìn đồng).\n4. Với Gói Nhỏ (đền 400, an tâm 30), có phí `P_nhỏ` nào vừa giữ người ẩu ở Gói Đầy đủ (`P = 1.000`) vừa hút người cẩn thận không? Chứng minh bằng số.",
+  "hints": [
+    "Tính tổn thất kỳ vọng của mỗi nhóm trước: cẩn thận = 10% × 2.000 = 200 nghìn; ẩu = 50% × 2.000 = 1.000 nghìn.",
+    "Câu 3: tính lợi ích ròng của người ẩu ở cả Gói Đầy đủ (P=1.000) và Gói Nhỏ (đền 400, phí 50, an tâm 30) rồi so sánh.",
+    "Câu 4: viết 2 bất đẳng thức cho P_nhỏ — một để người ẩu không bỏ Gói Đầy đủ (+100), một để người cẩn thận có lợi ích ròng ≥ 0."
+  ],
+  "claims": [],
+  "review": {
+    "solver_model": "gemini-pro",
+    "first_solve_match": true,
+    "revised": true,
+    "issues": [
+      {
+        "type": "ambiguity",
+        "severity": 2,
+        "detail": "câu 3 chưa chốt phí Gói Đầy đủ P=1.000 từ câu 2; câu 2 dùng 'tổn thất thật' thay vì 'tổn thất kỳ vọng'; rubric mâu thuẫn về −70/người"
+      },
+      {
+        "type": "level_mismatch",
+        "severity": 2,
+        "detail": "đề gốc dựng sẵn quá nhiều số → bỏ số tính sẵn và thêm câu 4 chứng minh không tồn tại giá tách nhóm đúng chuẩn L4"
+      }
+    ]
+  },
+  "answer_b64": "MS4gVOG7lW4gdGjhuqV0IGvhu7MgduG7jW5nOiBj4bqpbiB0aOG6rW4gPSBgMTAlIMOXIDIuMDAwID0gMjAwYDsg4bqpdSA9IGA1MCUgw5cgMi4wMDAgPSAxLjAwMGAgKG5naMOsbi9uxINtKS4KUGjDrSBob8OgIHbhu5FuIGNobyBj4bqjIDEwMCBuZ8aw4budaTogYFAgPSAoNTDDlzIwMCArIDUww5cxLjAwMCkgLyAxMDAgPSA2MDAgbmdow6xuL27Eg21gLgotIE5nxrDhu51pIGPhuqluIHRo4bqtbjogbOG7o2kgw61jaCByw7JuZyA9IGAoMjAwICsgMTAwKSDiiJIgNjAwID0g4oiSMzAwIDwgMGAg4oaSICoqcsO6dCBsdWkgKGtow7RuZyBtdWEpKiouCi0gTmfGsOG7nWkg4bqpdTogbOG7o2kgw61jaCByw7JuZyA9IGAoMS4wMDAgKyAxMDApIOKIkiA2MDAgPSArNTAwIOKJpSAwYCDihpIgKiptdWEqKi4KMi4gQ2jhu4kgY8OybiA1MCBuZ8aw4budaSDhuql1IOKGkiBwaMOtIGhvw6AgduG7kW4gbeG7m2kgYFAgPSAxLjAwMCBuZ2jDrG4vbsSDbWAuIEtp4buDbSB0cmE6IG5nxrDhu51pIOG6qXUgduG6q24gbXVhIHbDrCBs4bujaSDDrWNoIHLDsm5nID0gYDEuMTAwIOKIkiAxLjAwMCA9ICsxMDAg4omlIDBgLgoqKjUwIG5nxrDhu51pIGPhuqluIHRo4bqtbioqIGLhu4sgbG/huqFpIGto4buPaSB0aOG7iyB0csaw4budbmcgZMO5IGjhu40gc+G6tW4gc8OgbmcgdHLhuqMgdOG7kWkgxJFhIGAzMDAgbmdow6xuID4gMjAwIG5naMOsbmAgdOG7lW4gdGjhuqV0IGvhu7MgduG7jW5nIGPhu6dhIGNow61uaCBtw6xuaC4KMy4gVuG7m2kgR8OzaSDEkOG6p3kgxJHhu6cgYFAgPSAxLjAwMGAgdsOgIEfDs2kgTmjhu48gKMSR4buBbiA0MDAsIHBow60gNTAsIGFuIHTDom0gMzApOgotICoqTmfGsOG7nWkgY+G6qW4gdGjhuq1uOioqIEfDs2kgxJDhuqd5IMSR4bunID0gYDMwMCDiiJIgMS4wMDAgPSDiiJI3MDBgOyBHw7NpIE5o4buPID0gYCgxMCXDlzQwMCArIDMwKSDiiJIgNTAgPSA3MCDiiJIgNTAgPSArMjBgOyBLaMO0bmcgbXVhID0gYDBgIOKGkiAqKmNo4buNbiBHw7NpIE5o4buPKiouCi0gKipOZ8aw4budaSDhuql1OioqIEfDs2kgxJDhuqd5IMSR4bunID0gYDEuMTAwIOKIkiAxLjAwMCA9ICsxMDBgOyBHw7NpIE5o4buPID0gYCg1MCXDlzQwMCArIDMwKSDiiJIgNTAgPSAyMzAg4oiSIDUwID0gKzE4MGAg4oaSIHbDrCBgKzE4MCA+ICsxMDBgLCAqKm5nxrDhu51pIOG6qXUgY8WpbmcgbmjhuqN5IHNhbmcgR8OzaSBOaOG7jyEqKgotIEzhu51pIG5ow6JuIHZpw6puICoqc2FpKiogKGPhuqMgMTAwIG5nxrDhu51pIGNo4buNbiBHw7NpIE5o4buPKS4KLSAqKlThu5VuZyBsw6NpL2zhu5cga+G7syB24buNbmcvbsSDbSBj4bunYSB0b8OgbiBxdeG7uToqKiBUaHUgPSBgMTAwIMOXIDUwID0gNS4wMDBgOyBDaGkga+G7syB24buNbmcgPSBgNTAgw5cgNDAgKyA1MCDDlyAyMDAgPSAxMi4wMDBgIOKGkiBRdeG7uSAqKmzhu5cgNy4wMDAgbmdow6xuIMSR4buTbmcvbsSDbSoqIChg4oiSNy4wMDBgIG5naMOsbiDEkeG7k25nKS4KNC4gKipLaMO0bmcgdOG7k24gdOG6oWkgbeG7qWMgcGjDrSBgUF9uaOG7j2AgbsOgbyBuaMawIHbhuq15LioqIENo4bupbmcgbWluaDoKLSDEkOG7gyBuZ8aw4budaSDhuql1IGdp4buvIEfDs2kgxJDhuqd5IMSR4bunIChs4bujaSDDrWNoIHLDsm5nICsxMDApLCBs4bujaSDDrWNoIHLDsm5nIEfDs2kgTmjhu48gY+G7p2EgaOG7jSBwaOG6o2kgYOKJpCAxMDBgOiBgMjMwIOKIkiBQX25o4buPIOKJpCAxMDBgIOKHkiAqKmBQX25o4buPIOKJpSAxMzBgIG5naMOsbioqLgotIMSQ4buDIG5nxrDhu51pIGPhuqluIHRo4bqtbiBtdWEgR8OzaSBOaOG7jyAobOG7o2kgw61jaCByw7JuZyDiiaUgMCk6IGA3MCDiiJIgUF9uaOG7jyDiiaUgMGAg4oeSICoqYFBfbmjhu48g4omkIDcwYCBuZ2jDrG4qKi4KSGFpIMSRaeG7gXUga2nhu4duIGBQX25o4buPIOKJpSAxMzBgIHbDoCBgUF9uaOG7jyDiiaQgNzBgIG3DonUgdGh14bqrbiBuaGF1IChraMO0bmcgZ2lhbyBuaGF1KSwgbsOqbiBraMO0bmcgdGjhu4MgdMOhY2ggaGFpIG5ow7NtIGLhurFuZyBHw7NpIE5o4buPIG7DoHku",
+  "rubric_b64": "Q8OidSAxIMSR4bqhdDogdMOtbmggxJHDum5nIFAgPSA2MDAgbmdow6xuLCBuZ8aw4budaSBj4bqpbiB0aOG6rW4gcsO6dCAo4oiSMzAwKSB2w6AgbmfGsOG7nWkg4bqpdSBtdWEgKCs1MDApLiBN4buZdCBwaOG6p246IMSRw7puZyBQIG5oxrBuZyBzYWkvdGhp4bq/dSBxdXnhur90IMSR4buLbmggbmjDs20uCkPDonUgMiDEkeG6oXQ6IFAgbeG7m2kgPSAxLjAwMCBuZ2jDrG4gKGPDsyBraeG7g20gbmfGsOG7nWkg4bqpdSB24bqrbiBtdWEgKzEwMCDiiaUgMCkgKyBjaOG7iSByw7UgbmjDs20gY+G6qW4gdGjhuq1uIGLhu4sgbG/huqFpIGTDuSBz4bq1biBzw6BuZyB0cuG6oyAzMDAgPiB04buVbiB0aOG6pXQga+G7syB24buNbmcgMjAwLiBN4buZdCBwaOG6p246IMSRw7puZyAxLjAwMCBuaMawbmcgdGhp4bq/dSB24bq/IG5naOG7i2NoIGzDvSBuaMOzbSBj4bqpbiB0aOG6rW4uCkPDonUgMyAoMyDDtCB0aGVuIGNo4buRdCk6IChpKSB0w61uaCDEkeG7pyBs4bujaSDDrWNoIHLDsm5nIGPhuqMgMiBnw7NpIGNobyAyIG5ow7NtIChj4bqpbiB0aOG6rW46IOKIkjcwMCB2cyArMjAg4oaSIEfDs2kgTmjhu487IOG6qXU6ICsxMDAgdnMgKzE4MCDihpIgR8OzaSBOaOG7jyk7IChpaSkga+G6v3QgbHXhuq1uIGzhu51pIG5ow6JuIHZpw6puIHNhaTsgKGlpaSkgdOG7lW5nIGzhu5cgdG/DoG4gcXXhu7kgPSA3LjAwMCBuZ2jDrG4gxJHhu5NuZy9uxINtICh0aHUgNS4wMDAsIGNoaSAxMi4wMDApLiDEkOG6oXQ6IMSR4bunIDMgw7QuIE3hu5l0IHBo4bqnbjogxJHDum5nIDIvMyDDtCAoY2jhu4kgZ2hpIOKIkjcwIG5naMOsbi9uZ8aw4budaSBtw6AgcXXDqm4gbmjDom4gMTAwIG5nxrDhu51pIHTDrW5oIGzDoCBN4buZdCBwaOG6p24pLgpDw6J1IDQgxJHhuqF0OiBr4bq/dCBsdeG6rW4gS2jDtG5nIHThu5NuIHThuqFpICsgbOG6rXAgxJHhu6cgMiBuZ8aw4buhbmcgc+G7kSAoYFBfbmjhu48g4omlIDEzMGAgY2hvIG5nxrDhu51pIOG6qXUgdsOgIGBQX25o4buPIOKJpCA3MGAgY2hvIG5nxrDhu51pIGPhuqluIHRo4bqtbikgdsOgIGNo4buJIHJhIG3DonUgdGh14bqrbi4gTeG7mXQgcGjhuqduOiDEkcO6bmcga+G6v3QgbHXhuq1uIEtow7RuZyB04buTbiB04bqhaSBuaMawbmcgY2jhu4kgbOG6rXAgxJHGsOG7o2MgMSBuZ8aw4buhbmcgaG/hurdjIGzhuq1wIGx14bqtbiDEkeG7i25oIHTDrW5oIHRoaeG6v3Ugc+G7kS4KR+G7mXA6IGNvcnJlY3QgPSBt4buNaSBjw6J1IMSR4bqhdCwgaG/hurdjIDMgxJHhuqF0ICsgMSBt4buZdCBwaOG6p247IHBhcnRpYWwgPSAx4oCTMyBjw6J1IMSR4bqhdCAoaG/hurdjIDAgxJHhuqF0ICsg4omlMiBt4buZdCBwaOG6p24pOyBpbmNvcnJlY3QgPSBjw7JuIGzhuqFpLg=="
+}

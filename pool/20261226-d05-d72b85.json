@@ -1,0 +1,40 @@
+{
+  "id": "20261226-d05-d72b85",
+  "created": "2026-12-26",
+  "domain_id": 5,
+  "level": 3,
+  "tag": "reason",
+  "format": "design",
+  "skills": [
+    "experiment_design",
+    "confounding",
+    "self_check"
+  ],
+  "est_minutes": 10,
+  "challenge_md": "Quán cà phê kiểm tra **Mẻ rang Mới** có được khách chấm ngon hơn **Mẻ Cũ** đủ xứng chi phí tăng **4.000đ/kg** hay không (giả định của đề).\n\n**Dữ kiện chốt:**\n- Phương án hiện tại: bán **Mẻ Cũ** buổi sáng (7h–11h), **Mẻ Mới** buổi chiều (13h–17h); ly ghi rõ tên mẻ; đổi sang Mẻ Mới nếu điểm TB (thang 1–10) của Mẻ Mới `> Mẻ Cũ` (`> 0`).\n- 1 kg pha 50 ly (tăng 80đ/ly); giữ nguyên giá và công thức pha trên **200 khách độc lập** gọi cùng 1 món chuẩn (mỗi khách 1 ly).\n\n**Câu hỏi**\n1. Nêu **2 yếu tố gây nhiễu** trong phương án hiện tại khiến điểm Mẻ Mới cao hơn chưa chứng minh được nó ngon hơn.\n2. Thiết kế lại phép thử 1 tuần trên 200 khách: (a) phân nhóm và che nhãn, (b) thước đo, (c) ngưỡng quyết định có xét nhiễu mẫu (100 khách/nhóm) và chi phí 80đ/ly.\n3. Kiểm lại thiết kế câu 2: có yếu tố ẩn nào không đo được trước khi thử không? Vì sao cách phân nhóm của bạn xử lý được nó?",
+  "hints": [
+    "Nhìn hai thứ thay đổi cùng lúc với Mẻ Mới trong phương án cũ: khung giờ (sáng vs chiều) và chữ ghi trên ly.",
+    "Câu 2: bốc thăm ngẫu nhiên 50–50 (tốt nhất phân khối theo sáng/chiều) + ly dán mã ẩn A/B (thử mù). Với 100 khách/nhóm, chênh 0,05 điểm rất dễ do ngẫu nhiên.",
+    "Câu 3: nối yếu tố ẩn không đo được (khẩu vị, tâm trạng) trực tiếp với tác dụng chia đều của bốc thăm ngẫu nhiên."
+  ],
+  "claims": [],
+  "review": {
+    "solver_model": "gemini-flash",
+    "first_solve_match": true,
+    "revised": true,
+    "issues": [
+      {
+        "type": "missing_premise",
+        "severity": 2,
+        "detail": "chưa chốt thiết kế 200 khách độc lập cùng 1 món và giữ nguyên giá/công thức pha"
+      },
+      {
+        "type": "missing_premise",
+        "severity": 2,
+        "detail": "đáp án cần nêu rõ không có hàm quy đổi điểm-tiền nên ngưỡng 0,4-0,5 dựa trên SE của n=100/nhóm + quản trị chi phí"
+      }
+    ]
+  },
+  "answer_b64": "MS4gSGFpIHnhur91IHThu5EgZ8OieSBuaGnhu4V1IGNow61uaDoKLSAqKktodW5nIGdp4budIC8gdOG7h3Aga2jDoWNoIGtow6FjIG5oYXU6Kioga2jDoWNoIHPDoW5nICh24buZaSDEkWkgbMOgbSwgZ3UgxJHhuq1tKSBraMOhYyBraMOhY2ggY2hp4buBdSAodGjGsCBnacOjbiwgZOG7hSB0w61uaCBoxqFuKSwgbsOqbiBjaMOqbmggxJFp4buDbSBjw7MgdGjhu4MgZG8ga2h1bmcgZ2nhu50va2jDoWNoIGNo4bupIGtow7RuZyBkbyBt4bq7IHJhbmcuCi0gKipM4buZIG5ow6NuICgiTeG6uyBN4bubaSIpOioqIGdoaSB0w6puIG3hursgdHLDqm4gbHkgdOG6oW8gaGnhu4d1IOG7qW5nIGvhu7MgduG7jW5nL3TDsiBtw7Iga2hp4bq/biBraMOhY2ggdOG7sSBjaOG6pW0gY2FvIGjGoW4gZMO5IHbhu4sga2jDtG5nIG5nb24gaMahbi4KMi4gVGhp4bq/dCBr4bq/IMSR4bqhdDoKLSAoYSkgUGjDom4gbmjDs20gJiBjaGUgbmjDo246IFbhu5tpIDIwMCBraMOhY2ggxJHhu5ljIGzhuq1wIChuw6puIHBow6JuIGto4buRaSB0aGVvIGtodW5nIGdp4budIHPDoW5nL2NoaeG7gXUpLCAqKmLhu5FjIHRoxINtIG5n4bqrdSBuaGnDqm4qKiA1MOKAkzUwIMSR4buDIG3hu5dpIGtow6FjaCBuaOG6rW4gTeG6uyBDxakgaG/hurdjIE3hursgTeG7m2kgKDEwMC9uaMOzbSkuIETDuW5nIGx5IGdp4buRbmcgaOG7h3QgbmhhdSBjaOG7iSBkw6FuIG3DoyDhuqluIHRydW5nIHTDrW5oIChBL0IpIMSR4buDIHRo4butIG3DuSAoa2jDoWNoIHbDoCBsw70gdMaw4bufbmcgbmjhuqV0IGzDoCBj4bqjIG5nxrDhu51pIHBo4bulYyB24bulIGtow7RuZyBiaeG6v3QgbcOjIG7DoG8gbMOgIE3hursgTeG7m2kpLgotIChiKSBUaMaw4bubYyDEkW86IMSQaeG7g20gaMawxqFuZyB24buLIHRoYW5nIDHigJMxMCBuZ2F5IHNhdSBraGkgdeG7kW5nIChjw7MgdGjhu4MgaOG7j2kgdGjDqm0gw70gxJHhu4tuaCBn4buNaSBs4bqhaS9z4bq1biBzw6BuZyB0cuG6oyB0aMOqbSDEkeG7gyDEkeG7kWkgY2hp4bq/dSBjaGkgcGjDrSA4MMSRL2x5KS4KLSAoYykgTmfGsOG7oW5nIHF1eeG6v3QgxJHhu4tuaDogS2jDtG5nIGTDuW5nIGA+IDAgxJFp4buDbWAuIFbDrCBraMO0bmcgY8OzIGPDtG5nIHRo4bupYyBxdXkgxJHhu5VpIHRy4buxYyB0aeG6v3AgdOG7qyDEkWnhu4NtIHNhbmcgdGnhu4FuLCBj4bqnbiDEkeG6t3QgdHLGsOG7m2MgbeG7mXQgbmfGsOG7oW5nIHRo4buxYyB0aeG7hW4gdsaw4bujdCByw7Ugbmhp4buFdSBt4bqrdSBj4bunYSBuID0gMTAwL25ow7NtICh2w60gZOG7pSBu4bq/dSDEkeG7mSBs4buHY2ggY2h14bqpbiDEkWnhu4NtIGtob+G6o25nIDEsNeKAkzIsMCB0aMOsIHNhaSBz4buRIGNodeG6qW4gY2jDqm5oIGzhu4djaCBTRSDiiYggMCwyMeKAkzAsMjgsIG7Dqm4gY+G6p24gTeG6uyBN4bubaSBjYW8gaMahbiDDrXQgbmjhuqV0IGtob+G6o25nICoqMCw04oCTMCw1IMSRaeG7g20qKiDEkeG7gyB24burYSB2xrDhu6N0IGRhbyDEkeG7mW5nIG5n4bqrdSBuaGnDqm4gduG7q2EgeOG7qW5nIHLhu6dpIHJvIMSR4buVaSBt4bq7IHThu5FuIHRow6ptIDgwxJEvbHk7IGhv4bq3YyBrw6htIHRpw6p1IGNow60gdOG7iSBs4buHIG114buRbiBn4buNaSBs4bqhaSBjYW8gaMahbiByw7UgcuG7h3QpLgozLiBZ4bq/dSB04buRIOG6qW4ga2jDtG5nIMSRbyDEkcaw4bujYyB0csaw4bubYzoga2jhuql1IHbhu4sgcmnDqm5nICh0aMOtY2ggY2h1YS/EkeG6r25nKSwgdMOibSB0cuG6oW5nLCBtw7NuIHbhu6thIMSDbiB0csaw4bubYyDEkcOzLCDEkeG7mSBraOG6r3Qga2hlIGtoaSBjaOG6pW0uICoqQuG7kWMgdGjEg20gbmfhuqt1IG5oacOqbioqIGfDoW4gbeG7l2kga2jDoWNoIMSR4buZYyBs4bqtcCB24bubaSDEkeG6t2MgxJFp4buDbSDhuqluIGPhu6dhIGjhu40sIG7Dqm4gdHLDqm4gMjAwIGtow6FjaCBjw6FjIHnhur91IHThu5Eg4bqpbiDEkcaw4bujYyBwaMOibiBi4buVIMSR4buBdSB24buBIGhhaSBuaMOzbSAoa2jDtG5nIGfDonkgbOG7h2NoIGjhu4cgdGjhu5FuZyksIGPDsm4gZGFvIMSR4buZbmcgbmfhuqt1IG5oacOqbiBuaOG7jyDEkcaw4bujYyBraeG7g20gc2/DoXQgYuG7n2kgbmfGsOG7oW5nIOG7nyBjw6J1IDIoYyku",
+  "rubric_b64": "Q8OidSAxIMSR4bqhdDogbsOqdSDEkcO6bmcgY+G6oyAyIG5oaeG7hXUgKGtodW5nIGdp4budL2tow6FjaCBzw6FuZy1jaGnhu4F1IFbDgCBs4buZIG5ow6NuICdN4bq7IE3hu5tpJykga8OobSBjxqEgY2jhur8gbMOgbSBs4buHY2ggxJFp4buDbS4gTeG7mXQgcGjhuqduOiBjaOG7iSBuw6p1IMSRw7puZyAxIG5oaeG7hXUuCkPDonUgMiAoMyDDtCB0aGVuIGNo4buRdCk6IChhKSBi4buRYyB0aMSDbSBuZ+G6q3Ugbmhpw6puIDUw4oCTNTAgKHThu5F0IGjGoW4gbuG6v3UgcGjDom4ga2jhu5FpIHPDoW5nL2NoaeG7gXUpICsgdGjhu60gbcO5IGdp4bqldSB0w6puIG3hursgKGNo4bqlcCBuaOG6rW4gY+G6oyB0aGnhur90IGvhur8gYuG6r3QgY+G6t3Agbmfhuqt1IG5oacOqbiB0aOG7qSB04buxIG7hur91IG5nxrDhu51pIGjhu41jIMSR4buBIHh14bqldCBo4bujcCBsw70pOyAoYikgdGjGsOG7m2MgxJFvIGPhu6UgdGjhu4M7IChjKSBuZ8aw4buhbmcgxJHhu4tuaCB0csaw4bubYyBs4bubbiBoxqFuIDAgcsO1IHLhu4d0IGPDsyBnaeG6o2kgdGjDrWNoIHbDrCBzYW8gcGjhuqNpIHbGsOG7o3QgZGFvIMSR4buZbmcgbmfhuqt1IG5oacOqbiDhu58gY+G7oSBt4bqrdSAxMDAvbmjDs20gdsOgIHjhu6luZyBjaGkgcGjDrSA4MMSRL2x5IChjaOG6pXAgbmjhuq1uIG3hu41pIG5nxrDhu6FuZyBo4bujcCBsw70gbmjGsCDiiaUwLDPigJMwLDUgxJFp4buDbSBrw6htIGzhuq1wIGx14bqtbiB2xrDhu6N0IG5oaeG7hXUgKyBjaGkgcGjDrSkuIMSQ4bqhdDogxJHhu6cgMyDDtC4gTeG7mXQgcGjhuqduOiAyLzMgw7QuCkPDonUgMyDEkeG6oXQ6IG7DqnUgw610IG5o4bqldCAxIHnhur91IHThu5Eg4bqpbiBraMO0bmcgxJFvIMSRxrDhu6NjIHRyxrDhu5tjIChraOG6qXUgduG7iywgdMOibSB0cuG6oW5nLCDEkeG7mSBraMOzIHTDrW5oLi4uKSBWw4AgZ2nhuqNpIHRow61jaCDEkcO6bmcgY8ahIGNo4bq/IGLhu5FjIHRoxINtIG5n4bqrdSBuaGnDqm4gY2hpYSDEkeG7gXUgY+G6oyBiaeG6v24ga2jDtG5nIMSRbyDEkcaw4bujYyBnaeG7r2EgMiBuaMOzbS4gTeG7mXQgcGjhuqduOiBuw6p1IHnhur91IHThu5Eg4bqpbiBuaMawbmcgY2jGsGEgbuG7kWkgcsO1IHbhu5tpIGPGoSBjaOG6vyBjaGlhIMSR4buBdSBj4bunYSBuZ+G6q3Ugbmhpw6puLgpH4buZcDogY29ycmVjdCA9IG3hu41pIGPDonUgxJHhuqF0LCBob+G6t2MgMiDEkeG6oXQgKyAxIG3hu5l0IHBo4bqnbjsgcGFydGlhbCA9IDHigJMyIGPDonUgxJHhuqF0IChob+G6t2MgMCDEkeG6oXQgKyDiiaUyIG3hu5l0IHBo4bqnbik7IGluY29ycmVjdCA9IGPDsm4gbOG6oWku"
+}

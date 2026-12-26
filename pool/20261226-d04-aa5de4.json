@@ -1,0 +1,40 @@
+{
+  "id": "20261226-d04-aa5de4",
+  "created": "2026-12-26",
+  "domain_id": 4,
+  "level": 2,
+  "tag": "reason",
+  "format": "spot-flaw",
+  "skills": [
+    "evidence_strength",
+    "common_cause",
+    "experiment_design"
+  ],
+  "est_minutes": 10,
+  "challenge_md": "Ứng dụng học ngoại ngữ có khoá 4 tuần, thêm **\"Huy hiệu chuỗi ngày\"** (đếm số ngày học liên tiếp). Sau 4 tuần (giả định của đề):\n- Quan sát 1: Nhóm bật huy hiệu học TB 40 phút/ngày (tính cả 28 ngày); nhóm tắt học 18 phút/ngày.\n- Quan sát 2 (trong nhóm bật huy hiệu): Người đạt chuỗi 14 ngày hoàn thành khoá 85%; người không đạt chỉ 30%.\n\n**Dữ kiện chốt:** Người dùng **tự chọn** bật/tắt huy hiệu; chưa chia ngẫu nhiên. Hai giả thuyết: **(H1)** Huy hiệu giúp học nhiều hơn; **(H2)** Người sẵn động lực cao tự bật huy hiệu, giữ chuỗi dài và học nhiều hơn.\n\n**Câu hỏi**\n1. Vì sao cả Quan sát 1 lẫn Quan sát 2 đều **không phân biệt được** H1 với H2?\n2. Đề xuất: *\"Khảo sát nhóm bật huy hiệu xem họ có thấy huy hiệu giúp chăm hơn không.\"* Dữ liệu này phân biệt được H1 với H2 không? Vì sao?\n3. Thiết kế phép thử 4 tuần trên 200 người mới kiểm tra H1 (cách chia nhóm và xử lý việc tự tắt, thước đo, tiêu chí kết luận).",
+  "hints": [
+    "Nếu H2 đúng hoàn toàn (huy hiệu vô tác dụng), liệu Quan sát 1 và Quan sát 2 có vẫn xảy ra không?",
+    "Câu 2: cảm nhận tự báo cáo của nhóm tự chọn không có đối chứng và dễ hợp lý hoá lựa chọn sẵn có.",
+    "Câu 3: bốc thăm ngẫu nhiên 2 nhóm (100 vs 100); nếu cho phép tắt huy hiệu ở nhóm A thì khi tính kết quả vẫn phải giữ nguyên toàn bộ 100 người ban đầu."
+  ],
+  "claims": [],
+  "review": {
+    "solver_model": "gemini-flash",
+    "first_solve_match": true,
+    "revised": true,
+    "issues": [
+      {
+        "type": "ambiguity",
+        "severity": 2,
+        "detail": "Quan sát 2 chưa chốt thuộc nhóm bật huy hiệu và thiếu cơ chế hậu nghiệm"
+      },
+      {
+        "type": "answer_error",
+        "severity": 2,
+        "detail": "kết luận 'ngang nhau thì bác bỏ H1' quá mạnh với N=200; chưa chặn lỗ hổng tự tắt huy hiệu"
+      }
+    ]
+  },
+  "answer_b64": "MS4gQ+G6oyBoYWkgcXVhbiBzw6F0IMSR4buBdSB44bqjeSByYSB5IGjhu4d0IGTGsOG7m2kgY+G6oyBIMSBs4bqrbiBIMi4gRMaw4bubaSBIMiAobmd1ecOqbiBuaMOibiBjaHVuZyA9IMSR4buZbmcgbOG7sWMgc+G6tW4gY8OzKSwgbmfGsOG7nWkgduG7kW4gY2jEg20gdOG7sSBjaOG7jW4gYuG6rXQgaHV5IGhp4buHdSBuw6puIGjhu41jIDQwIHBow7p0L25nw6B5IGTDuSBodXkgaGnhu4d1IHbDtCB0w6FjIGThu6VuZyAoUXVhbiBzw6F0IDEpLiBRdWFuIHPDoXQgMiBjaOG7iSBzbyBzw6FuaCB0aGVvIGvhur90IHF14bqjIGjhuq11IG5naGnhu4dtICjEkeG6oXQgY2h14buXaSAxNCBuZ8OgeSkgYsOqbiB0cm9uZyBuaMOzbSBi4bqtdCBodXkgaGnhu4d1OiBuZ8aw4budaSBjw7MgxJHhu5luZyBs4buxYyBjYW8gduG7q2EgZOG7hSBnaeG7ryBjaHXhu5dpIDE0IG5nw6B5IHbhu6thIGThu4UgaG/DoG4gdGjDoG5oIGtob8OhIDQgdHXhuqduLCBuw6puIGNow6puaCBs4buHY2ggODUlIHZzIDMwJSBraMO0bmcgY2jhu6luZyBtaW5oIGh1eSBoaeG7h3UgdOG6oW8gcmEgY2h14buXaSDEkcOzLgoyLiBLaMO0bmcgcGjDom4gYmnhu4d0IMSRxrDhu6NjLiBLaOG6o28gc8OhdCBjaOG7iSDEkW8gY+G6o20gbmjhuq1uIGNo4bunIHF1YW4gdHLDqm4gxJHDum5nIG5ow7NtIHThu7EgY2jhu41uIGLhuq10IGh1eSBoaeG7h3UsIHRoaeG6v3UgbmjDs20gxJHhu5FpIGNo4bupbmcgdsOgIGNo4buLdSB0aGnDqm4gbOG7h2NoIHjDoWMgbmjhuq1uL2jhu6NwIGzDvSBob8OhIGzhu7FhIGNo4buNbi4KMy4gVGhp4bq/dCBr4bq/IMSR4bqhdDogQ2hpYSBuZ+G6q3Ugbmhpw6puIChi4buRYyB0aMSDbSkgMjAwIG5nxrDhu51pIG3hu5tpIHRow6BuaCAyIG5ow7NtIDEwMCBuZ8aw4budaTogTmjDs20gQSBi4bqtdCBodXkgaGnhu4d1IGPhu5EgxJHhu4tuaCA0IHR14bqnbiAoaG/hurdjIG7hur91IGNobyB04bqvdCB0aMOsIHbhuqtuIHBow6JuIHTDrWNoIMSR4bunIDEwMCBuZ8aw4budaSBiYW4gxJHhuqd1IOKAlCBpbnRlbnRpb24tdG8tdHJlYXQsIGtow7RuZyBs4buNYyBuZ8aw4budaSB04bqvdCByYSksIE5ow7NtIEIga2jDtG5nIGPDsyBodXkgaGnhu4d1OyBnaeG7ryBt4buNaSB54bq/dSB04buRIGtow6FjIG5oxrAgbmhhdS4gVGjGsOG7m2MgxJFvIGtow6FjaCBxdWFuIHRyw6puIDI4IG5nw6B5OiBwaMO6dCBo4buNYyBUQi9uZ8OgeSB2w6AvaG/hurdjIHThu4kgbOG7hyBob8OgbiB0aMOgbmgga2hvw6EgNCB0deG6p24uIEvhur90IGx14bqtbjogbuG6v3UgTmjDs20gQSBjYW8gaMahbiBOaMOzbSBCIHLDtSBy4buHdCB2xrDhu6N0IG5oaeG7hXUgbmfhuqt1IG5oacOqbiDihpIg4bunbmcgaOG7mSBIMTsgbuG6v3UgaGFpIG5ow7NtIGtow7RuZyBjaMOqbmggbOG7h2NoIHLDtSBy4buHdCDihpIgY2jGsGEgxJHhu6cgYuG6sW5nIGNo4bupbmcg4bunbmcgaOG7mSBIMSAoY+G7p25nIGPhu5EgZ2nhuqNpIHRow61jaCBIMiBjaG8gY2jDqm5oIGzhu4djaCBs4bubbiDhu58gZOG7ryBsaeG7h3UgcXVhbiBzw6F0IHRyxrDhu5tjIMSRw7MpLg==",
+  "rubric_b64": "Q8OidSAxIMSR4bqhdDogY2jhu4kgcsO1IGTGsOG7m2kgSDIgKMSR4buZbmcgbOG7sWMgc+G6tW4gY8OzICsgdOG7sSBjaOG7jW4pLCBj4bqjIFF1YW4gc8OhdCAxIHbDoCBRdWFuIHPDoXQgMiDEkeG7gXUgduG6q24geOG6o3kgcmEgbcOgIGtow7RuZyBj4bqnbiBodXkgaGnhu4d1IGPDsyB0w6FjIGThu6VuZyAoxJHhurdjIGJp4buHdCBRdWFuIHPDoXQgMiBjaGlhIHRoZW8ga+G6v3QgcXXhuqMgaOG6rXUgbmdoaeG7h20gY2h14buXaSAxNCBuZ8OgeSkuIE3hu5l0IHBo4bqnbjogY2jhu4kgbsOqdSBjaHVuZyBjaHVuZyAndMawxqFuZyBxdWFuIOKJoCBuaMOibiBxdeG6oycgaG/hurdjIHF1w6puIFF1YW4gc8OhdCAyLgpDw6J1IDIgxJHhuqF0OiB0cuG6oyBs4budaSBLaMO0bmcgKyBjaOG7iSByYSBsw70gZG8gKHThu7EgYsOhbyBjw6FvIGNo4bunIHF1YW4sIGNo4buJIGjhu49pIG5ow7NtIHThu7EgY2jhu41uLCBraMO0bmcgxJHhu5FpIGNo4bupbmcsIGThu4UgaOG7o3AgbMO9IGhvw6EpLiBN4buZdCBwaOG6p246IHRy4bqjIGzhu51pIEtow7RuZyBuaMawbmcgbMO9IGRvIG3GoSBo4buTLgpDw6J1IDMgKDMgw7QgdGhlbiBjaOG7kXQpOiAoaSkgYuG7kWMgdGjEg20gbmfhuqt1IG5oacOqbiAyMDAgbmfGsOG7nWkgdGjDoG5oIDIgbmjDs20gKGLhuq10IGPhu5EgxJHhu4tuaCB2cyBraMO0bmcgY8OzLCBob+G6t2MgZ2nhu68gbmd1ecOqbiAxMDAgbmfGsOG7nWkgYmFuIMSR4bqndSBraGkgcGjDom4gdMOtY2ggbuG6v3UgY2hvIHThuq90KTsgKGlpKSB0aMaw4bubYyDEkW8gaMOgbmggdmkga2jDoWNoIHF1YW4gKHBow7p0IGjhu41jL25nw6B5IGhv4bq3YyB04buJIGzhu4cgaG/DoG4gdGjDoG5oIGtob8OhIDQgdHXhuqduKTsgKGlpaSkgdGnDqnUgY2jDrSBwaMOibiBiaeG7h3Qgdsaw4bujdCBuaGnhu4V1IG5n4bqrdSBuaGnDqm4gKGNow6puaCByw7UgcuG7h3Qg4oaSIOG7p25nIGjhu5kgSDE7IG5nYW5nIG5oYXUg4oaSIGNoxrBhIMSR4bunIGLhurFuZyBjaOG7qW5nIGNobyBIMSwgY+G7p25nIGPhu5EgSDIgY2hvIGThu68gbGnhu4d1IGPFqSkuIMSQ4bqhdDogxJHhu6cgMyDDtC4gTeG7mXQgcGjhuqduOiAyLzMgw7QuCkfhu5lwOiBjb3JyZWN0ID0gbeG7jWkgY8OidSDEkeG6oXQsIGhv4bq3YyAyIMSR4bqhdCArIDEgbeG7mXQgcGjhuqduOyBwYXJ0aWFsID0gMeKAkzIgY8OidSDEkeG6oXQgKGhv4bq3YyAwIMSR4bqhdCArIOKJpTIgbeG7mXQgcGjhuqduKTsgaW5jb3JyZWN0ID0gY8OybiBs4bqhaS4="
+}

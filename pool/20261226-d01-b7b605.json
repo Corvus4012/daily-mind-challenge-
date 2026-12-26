@@ -1,0 +1,45 @@
+{
+  "id": "20261226-d01-b7b605",
+  "created": "2026-12-26",
+  "domain_id": 1,
+  "level": 3,
+  "tag": "reason",
+  "format": "spot-flaw",
+  "skills": [
+    "hidden_premise",
+    "consistency_check",
+    "self_check"
+  ],
+  "est_minutes": 10,
+  "challenge_md": "CLB đọc sách có 3 sự thật cho mọi thành viên năm nay (giả định của đề):\n- **S1:** Ai đọc quá 10 cuốn/năm đều có thẻ Vàng.\n- **S2:** Chỉ người có thẻ Vàng mới mượn được sách hiếm.\n- **S3:** Không ai dưới 18 tuổi có thẻ Vàng.\n\n**Dữ kiện chốt:** S1–S3 đúng tuyệt đối; chỉ dùng S1–S3, không tự suy chiều ngược. Bình, Chi, Dũng, Giang, Hà đều là thành viên CLB.\n\n**Câu hỏi**\n1. Câu nào **chắc chắn đúng**, nào **chưa chắc**? Nêu chuỗi suy luận từ S1–S3:\n   (a) Bình mượn được sách hiếm ⇒ Bình ≥ 18 tuổi.\n   (b) Chi có thẻ Vàng ⇒ Chi đọc quá 10 cuốn/năm.\n   (c) Dũng 16 tuổi ⇒ Dũng không đọc quá 10 cuốn/năm.\n   (d) Giang có thẻ Vàng ⇒ Giang mượn được sách hiếm.\n2. Chọn 1 câu \"chưa chắc\", dựng **1 tình huống cụ thể**: *\"Nhân vật … [tuổi, số cuốn, thẻ, mượn sách] thoả S1–S3 (nêu ngắn vì sao), nhưng kết luận sai vì…\"*\n3. *\"Hà không mượn được sách hiếm ⇒ Hà không có thẻ Vàng\"* tương đương logic với lỗi ở câu nào trong mục 1? Giải thích 1 câu.",
+  "hints": [
+    "Viết S1–S3 thành mũi tên một chiều: S1 (Đọc>10 ⇒ Vàng), S2 (Mượn hiếm ⇒ Vàng — giống 'chỉ người có vé mới vào sân': có vé chưa chắc vào được), S3 (<18 ⇒ Không Vàng).",
+    "Câu (c): dùng phép phản đảo của S1 (không có thẻ Vàng ⇒ không đọc quá 10 cuốn/năm).",
+    "Câu 3: tìm mệnh đề phản đảo của câu nói về Hà rồi so với (a)–(d)."
+  ],
+  "claims": [],
+  "review": {
+    "solver_model": "gemini-flash",
+    "first_solve_match": true,
+    "revised": true,
+    "issues": [
+      {
+        "type": "missing_premise",
+        "severity": 2,
+        "detail": "chưa nêu Bình, Chi, Dũng, Giang, Hà là thành viên CLB"
+      },
+      {
+        "type": "ambiguity",
+        "severity": 2,
+        "detail": "cụm 'không có quy tắc nào khác' dễ hiểu thành S2 là điều kiện hai chiều; đổi tên 'Em' → 'Giang'"
+      },
+      {
+        "type": "answer_error",
+        "severity": 2,
+        "detail": "đồng bộ khung câu 2 và đáp án mẫu với yêu cầu kiểm tra S1–S3 trong rubric"
+      }
+    ]
+  },
+  "answer_b64": "MS4gQ2hp4buBdSBzdXkgbHXhuq1uOiBTMSAoxJDhu41jPjEwIOKHkiBWw6BuZyk7IFMyIChNxrDhu6NuIGhp4bq/bSDih5IgVsOgbmcg4oCUIHRo4bq7IFbDoG5nIGzDoCDEkWnhu4F1IGtp4buHbiBD4bqmTiwga2jDtG5nIHBo4bqjaSDEkeG7pywgZ2nhu5FuZyAnY2jhu4kgbmfGsOG7nWkgY8OzIHbDqSBt4bubaSB2w6BvIHPDom4nKTsgUzMgKDwxOCDih5IgS2jDtG5nIFbDoG5nLCB0xrDGoW5nIMSRxrDGoW5nIFbDoG5nIOKHkiDiiaUxOCkuCi0gKiooYSkgQ2jhuq9jIGNo4bqvbiDEkcO6bmc6KiogQsOsbmggbcaw4bujbiDEkcaw4bujYyBzw6FjaCBoaeG6v20g4oaSKFMyKSBjw7MgdGjhursgVsOgbmcg4oaSKFMzKSBCw6xuaCDiiaUgMTggdHXhu5VpLgotICoqKGIpIENoxrBhIGNo4bqvYzoqKiBTMSBraMO0bmcgbsOzaSBjaGnhu4F1IG5nxrDhu6NjIGzhuqFpIChjw7MgdGjhu4MgY8OzIHRo4bq7IFbDoG5nIGTDuSDEkeG7jWMg4omkIDEwIGN14buRbikuCi0gKiooYykgQ2jhuq9jIGNo4bqvbiDEkcO6bmc6KiogRMWpbmcgMTYgdHXhu5VpIOKGkihTMykga2jDtG5nIGPDsyB0aOG6uyBWw6BuZyDihpIocGjhuqNuIMSR4bqjbyBTMSkgRMWpbmcga2jDtG5nIMSR4buNYyBxdcOhIDEwIGN14buRbi9uxINtLgotICoqKGQpIENoxrBhIGNo4bqvYzoqKiBTMiBjaOG7iSBuw7NpIE3GsOG7o24gaGnhur9tIOKHkiBWw6BuZywga2jDtG5nIG7Ds2kgVsOgbmcg4oeSIE3GsOG7o24gaGnhur9tIChjw7MgdGjhursgVsOgbmcgduG6q24gY8OzIHRo4buDIGtow7RuZyBtxrDhu6NuIMSRxrDhu6NjIHbDrCBzw6FjaCDEkWFuZyBi4bqtbiBob+G6t2MgY2jGsGEgxJHhu6cgxJFp4buBdSBraeG7h24ga2jDoWMpLgoyLiBWw60gZOG7pSDEkeG6oXQgKGNo4buNbiBiIGhv4bq3YyBkKToKLSBDaOG7jW4gKGIpOiAiQ2hpIDIyIHR14buVaSwgxJHhu41jIDUgY3Xhu5FuL27Eg20sIGPDsyB0aOG6uyBWw6BuZywga2jDtG5nIG3GsOG7o24gc8OhY2ggaGnhur9tLiBUaG/huqMgUzEgKGtow7RuZyDEkeG7jWMgPjEwIG7Dqm4ga2jDtG5nIHZpIHBo4bqhbSksIHRob+G6oyBTMiAoa2jDtG5nIG3GsOG7o24pLCB0aG/huqMgUzMgKDIyIOKJpSAxOCksIG5oxrBuZyBr4bq/dCBsdeG6rW4gJ0NoaSDEkeG7jWMgcXXDoSAxMCBjdeG7kW4nIHNhaS4iCi0gSG/hurdjIGNo4buNbiAoZCk6ICJHaWFuZyAyNSB0deG7lWksIMSR4buNYyAxMiBjdeG7kW4vbsSDbSwgY8OzIHRo4bq7IFbDoG5nIG5oxrBuZyBraMO0bmcgbcaw4bujbiDEkcaw4bujYyBzw6FjaCBoaeG6v20gKHPDoWNoIMSRYW5nIGPDsyBuZ8aw4budaSBtxrDhu6NuKS4gVGhv4bqjIFMxICgxMiA+IDEwIHbDoCBjw7MgdGjhursgVsOgbmcpLCB0aG/huqMgUzIgKGNo4buJIGPhuqVtIG5nxrDhu51pIGtow7RuZyBjw7MgdGjhursgVsOgbmcgbcaw4bujbiksIHRob+G6oyBTMyAoMjUg4omlIDE4KSwgbmjGsG5nIGvhur90IGx14bqtbiAnR2lhbmcgbcaw4bujbiDEkcaw4bujYyBzw6FjaCBoaeG6v20nIHNhaS4iCjMuIFTGsMahbmcgxJHGsMahbmcgbG9naWMgduG7m2kgbOG7l2kg4bufIG5o4bqtbiDEkeG7i25oICoqKGQpKiouIFbDrCBjw6J1ICoiS2jDtG5nIG3GsOG7o24gxJHGsOG7o2Mgc8OhY2ggaGnhur9tIOKHkiBraMO0bmcgY8OzIHRo4bq7IFbDoG5nIiogY2jDrW5oIGzDoCBt4buHbmggxJHhu4EgcGjhuqNuIMSR4bqjbyBj4bunYSAqIkPDsyB0aOG6uyBWw6BuZyDih5Igbcaw4bujbiDEkcaw4bujYyBzw6FjaCBoaeG6v20iKiDigJQgdOG7qWMgY8O5bmcgxJHhuqNvIG5nxrDhu6NjIGNoaeG7gXUgY+G7p2EgUzIgKG5o4bqnbSDEkWnhu4F1IGtp4buHbiBj4bqnbiB0aMOgbmggxJFp4buBdSBraeG7h24gxJHhu6cpLg==",
+  "rubric_b64": "Q8OidSAxICg0IMO0LCDEkeG7gXUgbMOgIMO0IHRoZW4gY2jhu5F0KTogKGEpIGNo4bqvYyBjaOG6r24gxJHDum5nIChTMuKGklMzKTsgKGIpIGNoxrBhIGNo4bqvYyAoxJHhuqNvIFMxKTsgKGMpIGNo4bqvYyBjaOG6r24gxJHDum5nIChTM+KGknBo4bqjbiDEkeG6o28gUzEpOyAoZCkgY2jGsGEgY2jhuq9jICjEkeG6o28gUzIsIG5o4bqnbSDEkWnhu4F1IGtp4buHbiBj4bqnbi/EkeG7pykuIMSQ4bqhdDogxJHDum5nIGPhuqMgNCDDtCBrw6htIGNodeG7l2kgc3V5IGx14bqtbi4gTeG7mXQgcGjhuqduOiBzYWkgdOG7kWkgxJFhIDEgw7QgdGhlbiBjaOG7kXQuCkPDonUgMiDEkeG6oXQ6IGThu7FuZyAxIG5ow6JuIHbhuq10IGPhu6UgdGjhu4MgxJHhu6cgNCB0aMO0bmcgc+G7kSAodHXhu5VpLCBz4buRIGN14buRbiwgdGjhurssIG3GsOG7o24gc8OhY2gpIHRo4buxYyBz4buxIHRob+G6oyBTMSwgUzIsIFMzIChjw7Mga2nhu4NtIGNo4bupbmcgbmfhuq9uIGfhu41uKSB2w6AgbMOgbSBr4bq/dCBsdeG6rW4gc2FpLiBN4buZdCBwaOG6p246IG7DqnUgdsOtIGThu6UgY+G7pSB0aOG7gyB0aG/huqMgUzHigJNTMyBuaMawbmcga2jDtG5nIGdp4bqjaSB0aMOtY2ggbmfhuq9uIHbDrCBzYW8gdGhv4bqjLCBob+G6t2MgdGhp4bq/dSAxIHRow7RuZyBz4buRLgpDw6J1IDMgxJHhuqF0OiBjaOG7jW4gxJHDum5nICoqKGQpKiogdsOgIG7DqnUgcsO1IHTGsMahbmcgxJHGsMahbmcgbG9naWMgKGzDoCBwaOG6o24gxJHhuqNvIGPhu6dhIChkKSAvIGPDuW5nIMSR4bqjbyBjaGnhu4F1IFMyKS4gKE7hur91IHRow60gc2luaCBuw6p1IMSRw7puZyAoZCkgdsOgIG7Ds2kgdGjDqm0gY8O5bmcgZOG6oW5nIGzhu5dpIMSRaeG7gXUga2nhu4duIGPhuqdu4oCTxJHhu6cgduG7m2kgKGIpIHbhuqtuIMSR4bqhdDsgbuG6v3UgY2jhu4kgbsOqdSAoYikgbcOgIGtow7RuZyBjaOG7jW4gKGQpIOKGkiBt4buZdCBwaOG6p24uKQpH4buZcDogY29ycmVjdCA9IG3hu41pIGPDonUgxJHhuqF0LCBob+G6t2MgMiDEkeG6oXQgKyAxIG3hu5l0IHBo4bqnbjsgcGFydGlhbCA9IDHigJMyIGPDonUgxJHhuqF0IChob+G6t2MgMCDEkeG6oXQgKyDiiaUyIG3hu5l0IHBo4bqnbik7IGluY29ycmVjdCA9IGPDsm4gbOG6oWku"
+}
