@@ -612,9 +612,12 @@ details.doubt-box[open] summary { margin-bottom: 8px; }
   background: var(--accent-soft);
 }
 
-/* ---------- Socratic Debrief Chat ---------- */
+/* ---------- Socratic Debrief Chat & Gem Bridge ---------- */
 .debrief-card {
   border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+}
+.gem-bridge-card {
+  border-color: color-mix(in srgb, var(--warm) 35%, var(--line));
 }
 
 .chip-row {
