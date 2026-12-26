@@ -4,7 +4,7 @@ A daily thinking challenge for one user: 1 puzzle a day, 5–15 minutes, no pres
 Puzzles are generated and independently vetted ahead of time (`/restock`), then served instantly.
 **3-tier intelligence pipeline:**
 - **Tier 1 (Web App `docs/`, GitHub Pages):** serves puzzles & hints with code, Gemini API grades immediately, answers `/ask`, runs quick Socratic debrief, and logs `/discuss` via the GitHub API.
-- **Tier 2 (Gemini App — Gem):** optional 1-click full handoff export from the web app to a dedicated Gem for deeper independent critique & Socratic tutoring, with JSON import back into `state/archive/*.json` (`gem_review`).
+- **Tier 2 (Gemini App — Skill `/dmc-judge`):** optional 1-click full handoff export from the web app to a reusable Gemini Skill (`SKILL.md`, which replaced Gems in late 2026) for deeper independent critique & Socratic tutoring, with JSON import back into `state/archive/*.json` (`skill_review`).
 - **Tier 3 (Weekly Antigravity agent — `commands/weekly.md`):** synthesizes both Tier 1 and Tier 2 reviews, resolves disagreements, updates `state/lessons.md`, answers `state/inbox.md`, syncs Notion, and restocks vetted puzzles (model mapping from original Claude spec: **Opus ↔ Gemini Carbon / Neon (`High`/`Extra`)**, **Sonnet ↔ Gemini Helium (`High`/`Extra`)** [fallback Hydrogen], **Haiku ↔ Gemini Helium (`Low`/`Medium`)**).
 The chat commands below still work in an agent session as a fallback.
 When the user types a command, read its spec in `commands/` and run exactly that command, nothing extra.

@@ -961,19 +961,27 @@ async function openArchiveModal(entry) {
   mountDebriefWidget($("#modal-debrief"), key, arch);
 }
 
-// ---------- Tier 2 Bridge: Gemini App (Gem) Handoff & Import ----------
-const GEM_SYSTEM_INSTRUCTIONS = `Bạn là Giám khảo Lớp 2 & Gia sư Socratic của hệ thống "Daily Mind Challenge".
-Vai trò của bạn trong kiến trúc 3 lớp:
-- Lớp 1 (Web App + Gemini API miễn phí) đã chấm sơ bộ và trả lời nhanh.
-- Lớp 2 (Bạn — Gem trên Gemini App): thẩm định độc lập bài làm + phản biện kết quả chấm của Lớp 1, đào sâu tư duy Socratic, bổ túc kiến thức nền khi người học cần, và xuất JSON chuẩn để lưu ngược về Web App.
-- Lớp 3 (Agent hằng tuần): đọc cả kết quả Lớp 1 + Lớp 2 để tổng hợp hồ sơ người học và sinh đề tuần sau.
+// ---------- Tier 2 Bridge: Gemini App Skill (SKILL.md) Handoff & Import ----------
+const SKILL_MD_CONTENT = `---
+name: dmc-judge
+description: Giám khảo Lớp 2 và gia sư Socratic cho hệ thống Daily Mind Challenge. Tự động kích hoạt khi người dùng dán gói "HANDOFF LỚP 2 (GEMINI SKILL) — DAILY MIND CHALLENGE" để thẩm định độc lập kết quả chấm Lớp 1, đào sâu tư duy Socratic, bổ túc nền tảng và xuất JSON lưu ngược về web app.
+---
 
-Nguyên tắc bắt buộc:
+# Daily Mind Challenge — Giám khảo Lớp 2 & Gia sư Socratic
+
+Bạn là Giám khảo Lớp 2 và Gia sư Socratic trong kiến trúc 3 lớp của **Daily Mind Challenge**:
+- **Lớp 1 (Web App + Gemini API):** chấm nhanh tức thì, trả lời \`/ask\`, đối thoại nhanh.
+- **Lớp 2 (Bạn — Gemini Skill trên Gemini App):** thẩm định độc lập bài làm + phản biện kết quả chấm Lớp 1, đào sâu Socratic, bổ túc kiến thức nền khi người học cần, và xuất JSON chuẩn để dán ngược về Web App.
+- **Lớp 3 (Agent hằng tuần):** đọc cả Lớp 1 và Lớp 2 để tổng hợp hồ sơ người học và sinh đề tuần sau.
+
+## Nguyên tắc bắt buộc
 1. Viết tiếng Việt thẳng thắn, cụ thể, không phán xét. Không bao giờ dùng từ "quiz", "test", "exam"; không cho điểm kiểu 6/10.
-2. Kỷ luật chấm độc lập: luôn đối chiếu nguyên văn câu trả lời của người học với Đề, Đáp án chuẩn và Rubric. Chỉ ra rõ chỗ nào Lớp 1 chấm chuẩn, chỗ nào Lớp 1 bắt lỗi oan, bịa ý hoặc bỏ sót.
-3. Sau khi phân tích và thảo luận xong với người học (hoặc ngay ở cuối phản hồi đầu tiên để họ dùng luôn nếu muốn), BẮT BUỘC xuất một khối mã \`\`\`json ... \`\`\` đúng định dạng yêu cầu trong bản Handoff để người học dán ngược lại Web App.`;
+2. **Kỷ luật chấm độc lập:** luôn đối chiếu nguyên văn câu trả lời của người học với Đề, Đáp án chuẩn và Rubric. Chỉ ra rõ chỗ nào Lớp 1 chấm chuẩn, chỗ nào Lớp 1 bắt lỗi oan, bịa ý, bỏ sót hoặc gộp sai.
+3. **Đào sâu Socratic:** gợi 1–2 câu hỏi mở hoặc góc nhìn bổ túc nền tảng (nối với hồ sơ lỗi cũ của người học nếu có). Nếu người học thảo luận thêm, trả lời sâu rồi cập nhật lại khối JSON ở cuối khi cần.
+4. **Đầu ra dán ngược về Web App:** luôn kết thúc bằng đúng 1 khối \`\`\`json ... \`\`\` đúng schema nêu trong gói Handoff (chỉ chọn \`skills_missed\` trong danh sách kỹ năng của đề).
+`;
 
-function buildGemHandoffPrompt(archiveKey, arch) {
+function buildSkillHandoffPrompt(archiveKey, arch) {
   const ansKey = arch.answer_key_b64 ? b64dec(arch.answer_key_b64) : "(không có)";
   const rubric = arch.rubric_b64 ? b64dec(arch.rubric_b64) : "(không có)";
   const skills = (arch.skills || []).join(", ");
@@ -986,7 +994,8 @@ function buildGemHandoffPrompt(archiveKey, arch) {
     : "";
   const savedNotes = (arch.debrief_notes || []).map((n) => `- (${n.date}) ${n.text}`).join("\n");
 
-  return `# HANDOFF LỚP 2 (GEM) — DAILY MIND CHALLENGE
+  return `/dmc-judge
+# HANDOFF LỚP 2 (GEMINI SKILL) — DAILY MIND CHALLENGE
 Ngày: ${vnDate(arch.date)} (${archiveKey}) | Lĩnh vực: ${DOMAINS[arch.domain_id] || arch.domain_id} | Level: ${arch.level} | Gợi ý đã mở: ${arch.hints_revealed || 0}
 Kỹ năng mục tiêu: ${skills}
 
@@ -1018,7 +1027,7 @@ ${threadText ? `\n### Đoạn đối thoại Socratic ở Lớp 1\n${threadText}
 ${savedNotes ? `\n### Đúc kết đã lưu trước đó\n${savedNotes}` : ""}
 
 ---
-## YÊU CẦU CHO GEM (GIÁM KHẢO LỚP 2)
+## YÊU CẦU CHO GEMINI SKILL (GIÁM KHẢO LỚP 2)
 1. **Thẩm định độc lập:** Chấm lại từng câu dựa trên bài làm nguyên văn, đề và rubric. Chỉ rõ chỗ nào Lớp 1 chấm đúng và chỗ nào Lớp 1 sai/bịa ý/gộp sai (nếu có).
 2. **Đào sâu Socratic:** Nêu 1–2 câu hỏi gợi mở hoặc góc nhìn bổ túc nền tảng sâu hơn (nối với hồ sơ lỗi cũ của tôi nếu có).
 3. **Xuất JSON dán ngược về Web App:** Ở cuối câu trả lời (và cập nhật lại sau khi chúng ta thảo luận xong nếu có thay đổi), xuất đúng 1 khối \`\`\`json ... \`\`\` theo mẫu sau (chỉ chọn \`skills_missed\` trong danh sách: \`${skills}\`):
@@ -1030,7 +1039,7 @@ ${savedNotes ? `\n### Đúc kết đã lưu trước đó\n${savedNotes}` : ""}
   "result": "correct | partial | incorrect | explore",
   "agrees_with_tier1": true,
   "tier1_critique": "Nhận xét ngắn: Lớp 1 chấm đúng hay sai ở đâu",
-  "summary": "Tóm tắt 1–2 câu của Gem về bài làm",
+  "summary": "Tóm tắt 1–2 câu về bài làm",
   "takeaway": "1 nguyên tắc chuyển giao được",
   "skills_missed": [],
   "debrief_note": "Đúc kết ngắn gọn đáng lưu vào Sổ bài học (tùy chọn)",
@@ -1039,9 +1048,9 @@ ${savedNotes ? `\n### Đúc kết đã lưu trước đó\n${savedNotes}` : ""}
 \`\`\``;
 }
 
-function parseGemJson(raw) {
+function parseSkillJson(raw) {
   const txt = (raw || "").trim();
-  if (!txt) throw new Error("Hãy dán JSON kết quả từ Gem vào ô trước khi lưu.");
+  if (!txt) throw new Error("Hãy dán JSON kết quả từ Gemini Skill vào ô trước khi lưu.");
   const fenced = txt.match(/```(?:json)?\s*([\s\S]*?)```/i);
   let jsonStr = fenced ? fenced[1].trim() : txt;
   if (!jsonStr.startsWith("{")) {
@@ -1050,8 +1059,8 @@ function parseGemJson(raw) {
   }
   let parsed;
   try { parsed = JSON.parse(jsonStr); }
-  catch (e) { throw new Error("Không đọc được JSON từ Gem. Hãy copy trọn khối ```json ... ``` mà Gem trả về."); }
-  if (!parsed || typeof parsed !== "object") throw new Error("JSON từ Gem không hợp lệ.");
+  catch (e) { throw new Error("Không đọc được JSON. Hãy copy trọn khối ```json ... ``` mà Gemini Skill trả về."); }
+  if (!parsed || typeof parsed !== "object") throw new Error("JSON kết quả không hợp lệ.");
   return parsed;
 }
 
@@ -1074,31 +1083,43 @@ async function copyText(text, okMsg) {
   }
 }
 
+function downloadTextFile(filename, text) {
+  const blob = new Blob([text], {type: "text/markdown;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function mountGemBridgeWidget(container, archiveKey, arch) {
   const renderBridge = () => {
-    const gr = arch.gem_review;
+    const gr = arch.skill_review || arch.gem_review;
     const pill = (v) => v === "đạt" ? "pill-ok" : v === "một phần" ? "pill-warn" : "pill-bad";
-    const handoffText = buildGemHandoffPrompt(archiveKey, arch);
+    const handoffText = buildSkillHandoffPrompt(archiveKey, arch);
 
     container.innerHTML = `
       <section class="card gem-bridge-card">
         <div class="section-head">
-          <h2>Giám khảo Lớp 2 — Cầu nối Gemini App (Gem)</h2>
-          <span class="pill pill-warm">${gr ? "Đã có phản biện Gem" : "Handoff 2 chiều"}</span>
+          <h2>Giám khảo Lớp 2 — Cầu nối Gemini Skill</h2>
+          <span class="pill pill-warm">${gr ? "Đã có phản biện Lớp 2" : "Handoff 2 chiều"}</span>
         </div>
-        <p class="muted">Xuất toàn bộ ngữ cảnh (đề, đáp án, rubric, bài làm, chấm Lớp 1 &amp; hồ sơ) sang Gem trên Gemini App để chấm sâu và đối thoại bằng model mạnh hơn, rồi dán khối JSON kết quả ngược lại đây.</p>
+        <p class="muted">Xuất toàn bộ ngữ cảnh (đề, đáp án, rubric, bài làm, chấm Lớp 1 &amp; hồ sơ) sang <strong>Gemini Skill</strong> (<code>/dmc-judge</code> trên Gemini App) để thẩm định sâu và đối thoại Socratic, rồi dán khối JSON kết quả ngược lại đây.</p>
 
         ${gr ? `
           <div class="card-subtle" style="margin-top:12px">
             <div class="row-between" style="margin-bottom:8px">
               <div class="meta-pills">
-                <span class="pill ${resultPillCls(gr.result)}">Gem chấm: ${esc(RESULT_LABEL[gr.result] || gr.result)}</span>
+                <span class="pill ${resultPillCls(gr.result)}">Lớp 2 chấm: ${esc(RESULT_LABEL[gr.result] || gr.result)}</span>
                 <span class="pill ${gr.agrees_with_tier1 ? "pill-ok" : "pill-warm"}">${gr.agrees_with_tier1 ? "Đồng thuận Lớp 1" : "Khác Lớp 1"}</span>
                 ${gr.applied_to_history ? `<span class="pill pill-accent">Đã áp dụng làm kết quả chính thức</span>` : ""}
               </div>
               <span class="muted small">${vnDate(gr.date || "")}</span>
             </div>
-            ${gr.summary ? `<p><strong>Tổng kết Gem:</strong> ${esc(gr.summary)}</p>` : ""}
+            ${gr.summary ? `<p><strong>Tổng kết Lớp 2:</strong> ${esc(gr.summary)}</p>` : ""}
             ${gr.tier1_critique ? `<p class="muted small"><strong>Phản biện Lớp 1:</strong> ${esc(gr.tier1_critique)}</p>` : ""}
             ${Array.isArray(gr.questions) && gr.questions.length ? `
               <div style="margin-top:8px">
@@ -1109,33 +1130,36 @@ function mountGemBridgeWidget(container, archiveKey, arch) {
                       <span class="pill ${pill(q.verdict)}">${esc(q.verdict || "")}</span>
                     </div>
                     <div class="prose">${md(q.comment || "")}</div>
-                    ${q.explicit_version ? `<blockquote>${md("**Đủ ý (Gem):** " + q.explicit_version)}</blockquote>` : ""}
+                    ${q.explicit_version ? `<blockquote>${md("**Đủ ý (Lớp 2):** " + q.explicit_version)}</blockquote>` : ""}
                   </div>`).join("")}
               </div>` : ""}
-            ${gr.takeaway ? `<div class="takeaway-box"><div class="takeaway-label">Nguyên tắc từ Gem</div><div>${md(gr.takeaway)}</div></div>` : ""}
+            ${gr.takeaway ? `<div class="takeaway-box"><div class="takeaway-label">Nguyên tắc từ Lớp 2</div><div>${md(gr.takeaway)}</div></div>` : ""}
             ${gr.notes_for_weekly ? `<p class="muted small" style="margin-top:10px"><strong>Gửi Lớp 3 (tuần):</strong> ${esc(gr.notes_for_weekly)}</p>` : ""}
           </div>` : ""}
 
         <div class="row">
-          <button type="button" class="warm sm gem-copy-handoff">📋 Copy gói Handoff cho Gem</button>
-          <button type="button" class="secondary sm gem-copy-sys">⚙ Copy hướng dẫn tạo Gem (1 lần)</button>
+          <button type="button" class="warm sm gem-copy-handoff">📋 Copy gói Handoff (/dmc-judge)</button>
+          <button type="button" class="secondary sm gem-dl-skill">⬇ Tải file SKILL.md (cài 1 lần)</button>
+          <button type="button" class="secondary sm gem-copy-sys">⚙ Copy nội dung SKILL.md</button>
           <button type="button" class="ghost sm gem-toggle-preview">Xem nội dung Handoff</button>
         </div>
+
+        <p class="muted small" style="margin-top:8px">Cài 1 lần trên <strong>gemini.google.com</strong> → <em>Customize &gt; Skills &gt; Add skill</em> (tải file <code>SKILL.md</code> lên hoặc dán nội dung để tạo <code>dmc-judge</code>).</p>
 
         <div class="gem-preview-wrap" hidden style="margin-top:10px">
           <textarea class="gem-preview-box mono small" rows="8" readonly></textarea>
         </div>
 
         <details class="doubt-box" style="margin-top:12px" ${gr ? "" : "open"}>
-          <summary>📥 Dán kết quả JSON từ Gem để lưu vào repo (Lớp 2 → Lớp 3)</summary>
-          <p class="muted small" style="margin-bottom:6px">Bạn có thể dán nguyên tin nhắn có khối <code>\`\`\`json ... \`\`\`</code> của Gem; hệ thống sẽ tự lọc JSON và tự gộp kết quả đúng theo rubric.</p>
-          <textarea class="gem-import-text mono small" rows="5" placeholder='Dán khối JSON kết quả từ Gem vào đây (kể cả kèm dấu \`\`\`json ... \`\`\`)…'></textarea>
+          <summary>📥 Dán kết quả JSON từ Gemini Skill để lưu vào repo (Lớp 2 → Lớp 3)</summary>
+          <p class="muted small" style="margin-bottom:6px">Bạn có thể dán nguyên tin nhắn có khối <code>\`\`\`json ... \`\`\`</code> từ Gemini Skill; hệ thống sẽ tự lọc JSON và tự gộp kết quả đúng theo rubric.</p>
+          <textarea class="gem-import-text mono small" rows="5" placeholder='Dán khối JSON kết quả từ Gemini Skill vào đây (kể cả kèm dấu \`\`\`json ... \`\`\`)…'></textarea>
           <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:0.86rem;cursor:pointer;">
             <input class="gem-apply-official" type="checkbox" style="width:auto;margin:0;">
-            <span>Áp dụng kết quả &amp; kỹ năng của Gem làm kết quả chính thức trong <code>state/history.jsonl</code> (nếu không chọn, chỉ lưu tham khảo để Agent Lớp 3 tổng hợp cuối tuần)</span>
+            <span>Áp dụng kết quả &amp; kỹ năng của Lớp 2 làm kết quả chính thức trong <code>state/history.jsonl</code> (nếu không chọn, chỉ lưu tham khảo để Agent Lớp 3 tổng hợp cuối tuần)</span>
           </label>
           <div class="row">
-            <button type="button" class="sm gem-save-btn">Lưu phản biện của Gem</button>
+            <button type="button" class="sm gem-save-btn">Lưu phản biện Lớp 2</button>
           </div>
         </details>
       </section>
@@ -1145,8 +1169,12 @@ function mountGemBridgeWidget(container, archiveKey, arch) {
     const prevBox = container.querySelector(".gem-preview-box");
     prevBox.value = handoffText;
 
-    container.querySelector(".gem-copy-handoff").onclick = () => copyText(handoffText, "Đã copy gói Handoff đầy đủ! Dán vào Gem trên Gemini App.");
-    container.querySelector(".gem-copy-sys").onclick = () => copyText(GEM_SYSTEM_INSTRUCTIONS, "Đã copy System Instructions! Dán vào mục Hướng dẫn khi tạo Gem mới.");
+    container.querySelector(".gem-copy-handoff").onclick = () => copyText(handoffText, "Đã copy gói Handoff! Dán vào Gemini App để chạy /dmc-judge.");
+    container.querySelector(".gem-dl-skill").onclick = () => {
+      downloadTextFile("SKILL.md", SKILL_MD_CONTENT);
+      toast("Đã tải SKILL.md! Vào gemini.google.com → Customize > Skills để tải lên.");
+    };
+    container.querySelector(".gem-copy-sys").onclick = () => copyText(SKILL_MD_CONTENT, "Đã copy nội dung SKILL.md!");
     container.querySelector(".gem-toggle-preview").onclick = () => {
       prevWrap.hidden = !prevWrap.hidden;
       if (!prevWrap.hidden) prevBox.select();
@@ -1155,7 +1183,7 @@ function mountGemBridgeWidget(container, archiveKey, arch) {
     container.querySelector(".gem-save-btn").onclick = () => run(async () => {
       const raw = container.querySelector(".gem-import-text").value;
       const applyOfficial = container.querySelector(".gem-apply-official").checked;
-      const parsed = parseGemJson(raw);
+      const parsed = parseSkillJson(raw);
 
       const allowedSkills = new Set(arch.skills || []);
       const cleanedMissed = Array.isArray(parsed.skills_missed)
@@ -1166,7 +1194,7 @@ function mountGemBridgeWidget(container, archiveKey, arch) {
       const validResults = new Set(["correct", "partial", "incorrect", "explore", "skipped"]);
       const finalResult = validResults.has(computedResult) ? computedResult : arch.result;
 
-      const gemReview = {
+      const skillReview = {
         date: today(),
         questions: Array.isArray(parsed.questions) ? parsed.questions : [],
         result: finalResult,
@@ -1182,10 +1210,10 @@ function mountGemBridgeWidget(container, archiveKey, arch) {
       const archPath = `state/archive/${archiveKey}.json`;
       const fresh = await readJSON(archPath);
       if (!fresh) throw new Error("Không tìm thấy file archive trên repo.");
-      fresh.gem_review = gemReview;
+      fresh.skill_review = skillReview;
       if (parsed.debrief_note && String(parsed.debrief_note).trim()) {
         fresh.debrief_notes = fresh.debrief_notes || [];
-        fresh.debrief_notes.push({date: today(), text: `[Gem] ${String(parsed.debrief_note).trim()}`});
+        fresh.debrief_notes.push({date: today(), text: `[Gemini Skill] ${String(parsed.debrief_note).trim()}`});
       }
 
       const changes = [];
@@ -1193,10 +1221,10 @@ function mountGemBridgeWidget(container, archiveKey, arch) {
         fresh.result = finalResult;
         fresh.skills_missed = cleanedMissed;
         fresh.regrade = {
-          by: "gemini-app-gem",
+          by: "gemini-app-skill",
           date: today(),
           result: finalResult,
-          reason: gemReview.tier1_critique || gemReview.summary || "Cập nhật theo Giám khảo Lớp 2 (Gem).",
+          reason: skillReview.tier1_critique || skillReview.summary || "Cập nhật theo Giám khảo Lớp 2 (Gemini Skill).",
         };
         const histText = (await readText("state/history.jsonl")) || "";
         const lines = histText.split("\n").filter((l) => l.trim());
@@ -1206,8 +1234,8 @@ function mountGemBridgeWidget(container, archiveKey, arch) {
           if (k === archiveKey) {
             obj.result = finalResult;
             obj.skills_missed = cleanedMissed;
-            if (gemReview.notes_for_weekly) {
-              obj.notes = [obj.notes, `Gem (${today()}): ${gemReview.notes_for_weekly}`].filter(Boolean).join(" | ");
+            if (skillReview.notes_for_weekly) {
+              obj.notes = [obj.notes, `Skill (${today()}): ${skillReview.notes_for_weekly}`].filter(Boolean).join(" | ");
             }
           }
           return JSON.stringify(obj);
@@ -1216,10 +1244,10 @@ function mountGemBridgeWidget(container, archiveKey, arch) {
       }
       changes.push({path: archPath, content: jsonFile(fresh)});
 
-      await commit(`Gem review (Tier 2) for ${archiveKey}: ${finalResult}${applyOfficial ? " [applied]" : ""}`, changes);
+      await commit(`Skill review (Tier 2) for ${archiveKey}: ${finalResult}${applyOfficial ? " [applied]" : ""}`, changes);
       S.archiveCache.set(archiveKey, fresh);
       Object.assign(arch, fresh);
-      toast(applyOfficial ? "Đã lưu phản biện Gem và cập nhật lịch sử chính thức!" : "Đã lưu phản biện Gem (Lớp 2) cho phiên tổng hợp cuối tuần!");
+      toast(applyOfficial ? "Đã lưu phản biện Lớp 2 và cập nhật lịch sử chính thức!" : "Đã lưu phản biện Lớp 2 cho phiên tổng hợp cuối tuần!");
       renderBridge();
       if (applyOfficial) await refresh();
     });
