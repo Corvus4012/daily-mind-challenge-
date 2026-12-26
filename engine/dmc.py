@@ -120,13 +120,16 @@ def _count(items, key):
 
 def cmd_status():
     hist, pool = roll.load(), load_pool()
+    base = roll.current_level(hist)
+    by_level = _count(pool, "level")
     _out({
         "today": today(),
-        "base_level": roll.current_level(hist),
+        "base_level": base,
         "pool_size": len(pool),
         "pool_by_domain": {f"{d}. {roll.DOMAINS[d]}": n for d, n in _count(pool, "domain_id").items()},
-        "pool_by_level": _count(pool, "level"),
+        "pool_by_level": by_level,
         "pool_by_tag": _count(pool, "tag"),
+        "has_core_or_above": any(lvl >= base for lvl in by_level),
         "due_skills": due_skills(hist, today()),
     })
 
@@ -313,9 +316,14 @@ def cmd_close(raw):
     roll.log_entry(json.dumps(entry, ensure_ascii=False))
     ARCHIVE.mkdir(parents=True, exist_ok=True)
     name = cur["date"] + ("-extra" if cur.get("extra") else "")
-    _write(ARCHIVE / f"{name}.json", {**cur, "status": "submitted", "user_answer": extra.get("answer", ""),
-                                      "grading": extra.get("grading", ""), "result": extra["result"],
-                                      "skills_missed": missed, "notes": entry["notes"]})
+    archive_doc = {**cur, "status": "submitted", "user_answer": extra.get("answer", ""),
+                   "grading": extra.get("grading", ""), "result": extra["result"],
+                   "skills_missed": missed, "notes": entry["notes"]}
+    if extra.get("wording_doubt"):
+        archive_doc["wording_doubt"] = extra["wording_doubt"]
+    if extra.get("debrief_notes"):
+        archive_doc["debrief_notes"] = extra["debrief_notes"]
+    _write(ARCHIVE / f"{name}.json", archive_doc)
     cur["status"] = "submitted"
     _write(CURRENT, cur)
 

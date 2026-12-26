@@ -1,86 +1,140 @@
-// Daily Mind Challenge web app: serves puzzles from pool/, grades with Gemini, writes state back via the GitHub API.
-// Mirrors engine/roll.py and engine/dmc.py (pick, hint, close); keep the file formats in sync with them.
+// Daily Mind Challenge web app: serves puzzles from pool/, grades with Gemini, runs Socratic debrief,
+// renders Thinking Map & Living Notebook, and commits state back via the GitHub API.
+// Mirrors engine/roll.py and engine/dmc.py (pick, hint, close); keep file formats in sync with them.
 "use strict";
 
 const OWNER = "Corvus4012", REPO = "daily-mind-challenge-", BRANCH = "main";
 const TZ = "Asia/Ho_Chi_Minh";
-const DOMAINS = {1: "Logic & ngụy biện", 2: "Xác suất & thống kê đời thường", 3: "Kinh tế vi mô đời sống",
-  4: "Tâm lý học nhận thức", 5: "Khoa học & phương pháp luận", 6: "Ngôn ngữ & ý nghĩa", 7: "Đạo đức & quyết định",
-  8: "Toán trong đời", 9: "Lịch sử như bài học quyết định", 10: "Nghệ thuật & thiết kế",
-  11: "Cross-cultural reasoning", 12: "Media & information literacy"};
+const DOMAINS = {
+  1: "Logic & ngụy biện", 2: "Xác suất & thống kê đời thường", 3: "Kinh tế vi mô đời sống",
+  4: "Tâm lý học nhận thức", 5: "Khoa học & phương pháp luận", 6: "Ngôn ngữ & ý nghĩa",
+  7: "Đạo đức & quyết định", 8: "Toán trong đời", 9: "Lịch sử như bài học quyết định",
+  10: "Nghệ thuật & thiết kế", 11: "Cross-cultural reasoning", 12: "Media & information literacy",
+};
 const TAG_LABEL = {reason: "🧠 Reason", lookup: "📖 Lookup", explore: "🔍 Explore"};
 const TAGS = [["reason", 0.80], ["lookup", 0.15], ["explore", 0.05]];
 const RESULT_LABEL = {correct: "Đạt", partial: "Đúng một phần", incorrect: "Chưa đạt", explore: "Explore", skipped: "Bỏ qua"};
 const WARMUP_DAYS = 3, WINDOW = 5, REVIEW_DUE_AFTER_DAYS = 2;
 
-// ---------- settings ----------
+// ---------- settings & theme ----------
 const cfg = {
   get gh() { return localStorage.getItem("dmc.gh") || ""; },
   get gemini() { return localStorage.getItem("dmc.gemini") || ""; },
-  // Comma-separated: tried in order; an overloaded or rate-limited model falls through to the next one.
-  get models() { return (localStorage.getItem("dmc.model") || "gemini-flash-latest, gemini-flash-lite-latest").split(",").map((m) => m.trim()).filter(Boolean); },
+  get models() {
+    return (localStorage.getItem("dmc.model") || "gemini-flash-latest, gemini-flash-lite-latest")
+      .split(",").map((m) => m.trim()).filter(Boolean);
+  },
+  get theme() { return localStorage.getItem("dmc.theme") || "auto"; },
 };
+
+function applyTheme(t) {
+  const root = document.documentElement;
+  if (t === "light" || t === "dark") root.setAttribute("data-theme", t);
+  else root.removeAttribute("data-theme");
+}
+applyTheme(cfg.theme);
 
 // ---------- small helpers ----------
 const $ = (s) => document.querySelector(s);
 const md = (t) => DOMPurify.sanitize(marked.parse(t || ""));
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-function toast(msg, ms = 3500) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => (t.hidden = true), ms); }
+function toast(msg, ms = 3800) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(t._h);
+  t._h = setTimeout(() => (t.hidden = true), ms);
+}
 function today() { return new Intl.DateTimeFormat("en-CA", {timeZone: TZ}).format(new Date()); }
-function vnDate(iso) { const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; }
+function vnDate(iso) { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; }
 function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
 const b64enc = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64dec = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+const countWords = (s) => (s || "").trim().split(/\s+/).filter(Boolean).length;
+const isLocalPreview = () => ["localhost", "127.0.0.1"].includes(location.hostname) && !cfg.gh;
+const skillName = (id) => (window.DMCJourney?.SKILL_LABEL?.[id]) || id;
+const resultPillCls = (r) => r === "correct" ? "pill-ok" : r === "partial" ? "pill-warn" : r === "incorrect" ? "pill-bad" : "pill-muted";
 
 // Seeded RNG so re-opening the page on the same day gives the same roll.
 function rngFrom(seed) {
   let h = 1779033703 ^ seed.length;
   for (let i = 0; i < seed.length; i++) { h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
   let a = h >>> 0;
-  return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-// ---------- GitHub ----------
+// ---------- GitHub + Local/Public Read-Only Storage ----------
 async function gh(path, opts = {}) {
-  if (!cfg.gh) throw new Error("Chưa nhập GitHub token (tab Cài đặt).");
-  const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}${path}`, {
-    ...opts, cache: "no-store",
-    headers: {Authorization: `Bearer ${cfg.gh}`, Accept: "application/vnd.github+json", ...(opts.headers || {})},
-  });
+  const isWrite = opts.method && opts.method !== "GET";
+  if (isWrite && !cfg.gh) throw new Error("Chế độ chỉ xem: hãy nhập GitHub token ở tab Cài đặt để lưu thay đổi.");
+  const headers = {Accept: "application/vnd.github+json", ...(opts.headers || {})};
+  if (cfg.gh) headers.Authorization = `Bearer ${cfg.gh}`;
+  const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}${path}`, {...opts, cache: "no-store", headers});
   if (!r.ok) throw new Error(`GitHub ${r.status}: ${(await r.text()).slice(0, 200)}`);
   return r.status === 204 ? null : r.json();
 }
+
 async function readText(path) {
-  try { const f = await gh(`/contents/${path}?ref=${BRANCH}`); return b64dec(f.content); }
-  catch (e) { if (String(e.message).includes("404")) return null; throw e; }
+  if (isLocalPreview()) {
+    const r = await fetch(`../${path}`, {cache: "no-store"});
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`Local ${r.status}: ${path}`);
+    return r.text();
+  }
+  try {
+    const f = await gh(`/contents/${path}?ref=${BRANCH}`);
+    return b64dec(f.content);
+  } catch (e) {
+    if (String(e.message).includes("404")) return null;
+    throw e;
+  }
 }
-async function readJSON(path) { const t = await readText(path); return t == null ? null : JSON.parse(t); }
+
+async function readJSON(path) {
+  const t = await readText(path);
+  return t == null ? null : JSON.parse(t);
+}
+
 async function listDir(path) {
+  if (isLocalPreview()) {
+    // Parse simple python http.server directory listing when running locally without a GitHub token.
+    const r = await fetch(`../${path}/`, {cache: "no-store"});
+    if (!r.ok) return [];
+    const html = await r.text();
+    const matches = [...html.matchAll(/href="([^"]+\.json)"/g)];
+    return matches.map((m) => ({name: decodeURIComponent(m[1]), path: `${path}/${decodeURIComponent(m[1])}`}));
+  }
   try { return await gh(`/contents/${path}?ref=${BRANCH}`); }
   catch (e) { if (String(e.message).includes("404")) return []; throw e; }
 }
-// One commit with several file writes / deletions (content null = delete).
+
 async function commit(message, changes) {
   const ref = await gh(`/git/ref/heads/${BRANCH}`);
   const base = await gh(`/git/commits/${ref.object.sha}`);
-  const tree = await gh(`/git/trees`, {method: "POST", body: JSON.stringify({
-    base_tree: base.tree.sha,
-    tree: changes.map((c) => c.content == null
-      ? {path: c.path, mode: "100644", type: "blob", sha: null}
-      : {path: c.path, mode: "100644", type: "blob", content: c.content}),
-  })});
+  const tree = await gh(`/git/trees`, {
+    method: "POST",
+    body: JSON.stringify({
+      base_tree: base.tree.sha,
+      tree: changes.map((c) => c.content == null
+        ? {path: c.path, mode: "100644", type: "blob", sha: null}
+        : {path: c.path, mode: "100644", type: "blob", content: c.content}),
+    }),
+  });
   const msg = `${message}\n\nCommitted from the Daily Mind Challenge web app.`;
   const cm = await gh(`/git/commits`, {method: "POST", body: JSON.stringify({message: msg, tree: tree.sha, parents: [ref.object.sha]})});
   await gh(`/git/refs/heads/${BRANCH}`, {method: "PATCH", body: JSON.stringify({sha: cm.sha})});
 }
 const jsonFile = (o) => JSON.stringify(o, null, 2) + "\n";
 
-// ---------- engine (port of roll.py / dmc.py) ----------
+// ---------- engine (mirror of roll.py / dmc.py) ----------
 async function loadHistory() {
   const t = (await readText("state/history.jsonl")) || "";
   return t.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
 }
+
 function currentLevel(hist) {
   const graded = hist.filter((h) => ["correct", "partial", "incorrect"].includes(h.result));
   if (hist.length < WARMUP_DAYS) return 2;
@@ -92,11 +146,17 @@ function currentLevel(hist) {
   if (avg >= 0.8) level += 1; else if (avg < 0.4) level -= 1;
   return Math.max(1, Math.min(5, level));
 }
+
 function roll(t, hist, rng) {
   const base = currentLevel(hist);
   let lvl, mode;
   if (hist.length < WARMUP_DAYS) { lvl = 2; mode = "warmup"; }
-  else { const r = rng(); if (r < 0.7) { lvl = base; mode = "core"; } else if (r < 0.9) { lvl = Math.min(5, base + 1); mode = "stretch"; } else { lvl = Math.min(5, base + 2); mode = "wildcard"; } }
+  else {
+    const r = rng();
+    if (r < 0.7) { lvl = base; mode = "core"; }
+    else if (r < 0.9) { lvl = Math.min(5, base + 1); mode = "stretch"; }
+    else { lvl = Math.min(5, base + 2); mode = "wildcard"; }
+  }
   const r2 = rng(); let acc = 0, tag = "reason";
   for (const [name, p] of TAGS) { acc += p; if (r2 < acc) { tag = name; break; } }
   const blocked = new Set(hist.slice(-2).map((h) => h.domain_id));
@@ -105,6 +165,7 @@ function roll(t, hist, rng) {
     .map((d) => [d, lastUsed[d] ?? -1, rng()]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
   return {date: t, current_level: base, rolled_level: lvl, level_mode: mode, rolled_tag: tag, eligible_domain_ids: eligible};
 }
+
 function dueSkills(hist, onDate) {
   const due = new Map();
   hist.forEach((h, i) => {
@@ -116,71 +177,316 @@ function dueSkills(hist, onDate) {
   });
   return [...due.keys()];
 }
+
 async function loadPool() {
   const entries = (await listDir("pool")).filter((e) => e.name.endsWith(".json"));
   return Promise.all(entries.map(async (e) => ({...(await readJSON(e.path)), _path: e.path})));
 }
 
-// ---------- state ----------
-let S = {hist: [], cur: null, poolCount: 0};
+// ---------- global app state ----------
+const S = {
+  hist: [],
+  cur: null,
+  poolCount: 0,
+  lessonsMd: "",
+  archiveCache: new Map(),
+  debriefThreads: new Map(), // archiveKey -> [{role: "user"|"model", text}]
+  activeTab: "today",
+};
+
+// Calm optional stopwatch timer
+const timer = {
+  sec: 0,
+  running: false,
+  id: null,
+  fmt() {
+    const m = String(Math.floor(this.sec / 60)).padStart(2, "0");
+    const s = String(this.sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  },
+  toggle() {
+    if (this.running) { clearInterval(this.id); this.running = false; }
+    else {
+      this.running = true;
+      this.id = setInterval(() => {
+        this.sec += 1;
+        const el = $("#timer-val");
+        if (el) el.textContent = this.fmt();
+      }, 1000);
+    }
+    const btn = $("#timer-toggle");
+    if (btn) btn.textContent = this.running ? "Tạm dừng" : "Bắt đầu";
+  },
+  reset() {
+    clearInterval(this.id);
+    this.running = false;
+    this.sec = 0;
+    const el = $("#timer-val");
+    if (el) el.textContent = this.fmt();
+    const btn = $("#timer-toggle");
+    if (btn) btn.textContent = "Bắt đầu";
+  },
+};
 
 async function refresh() {
-  if (!cfg.gh) { showTab("settings"); $("#status").textContent = "Nhập GitHub token và Gemini key để bắt đầu."; return; }
-  $("#status").textContent = "Đang tải…";
-  const [hist, cur, pool] = await Promise.all([loadHistory(), readJSON("state/current.json"), listDir("pool")]);
-  S = {hist, cur, poolCount: pool.filter((e) => e.name.endsWith(".json")).length};
-  $("#status").textContent = `${vnDate(today())} · Level nền ${currentLevel(hist)} · Pool còn ${S.poolCount} đề`;
+  $("#status").textContent = "Đang tải dữ liệu…";
+  $("#mode-badge").hidden = !!cfg.gh;
+  const [hist, cur, pool, lessonsMd] = await Promise.all([
+    loadHistory().catch(() => []),
+    readJSON("state/current.json").catch(() => null),
+    listDir("pool").catch(() => []),
+    readText("state/lessons.md").catch(() => ""),
+  ]);
+  S.hist = hist;
+  S.cur = cur;
+  S.poolCount = pool.filter((e) => e.name.endsWith(".json")).length;
+  S.lessonsMd = lessonsMd || "";
+
+  const base = currentLevel(hist);
+  const due = dueSkills(hist, today());
+  $("#status").textContent = `${vnDate(today())} · Level nền ${base} · Pool còn ${S.poolCount} đề` + (due.length ? ` · ${due.length} kỹ năng cần ôn` : "");
   renderToday();
+  if (S.activeTab === "journey") renderJourney();
 }
 
-function puzzleCard(c) {
+// ---------- Today Tab Rendering ----------
+function puzzleCardHtml(c, {showTimer = false} = {}) {
   const hints = (c.hints || []).slice(0, c.hints_revealed || 0)
-    .map((h, i) => `<div class="hint"><b>Gợi ý ${i + 1}/${c.hints.length}:</b> ${md(h)}</div>`).join("");
-  return `<div class="card">
-    <div class="meta">📅 ${vnDate(c.date)} · ${TAG_LABEL[c.tag] || c.tag} · ${esc(DOMAINS[c.domain_id])} · Level ${c.level} · ⏱ ${c.est_minutes} phút</div>
-    ${md(c.challenge_md)}${hints}</div>`;
+    .map((h, i) => `<div class="hint"><strong>Gợi ý ${i + 1}/${c.hints.length}:</strong> ${md(h)}</div>`).join("");
+  return `
+    <article class="card">
+      <div class="challenge-meta">
+        <div class="meta-pills">
+          <span class="pill pill-accent">${vnDate(c.date)}${c.extra ? " · Làm thêm" : ""}</span>
+          <span class="pill pill-muted">${TAG_LABEL[c.tag] || c.tag}</span>
+          <span class="pill pill-muted">${esc(DOMAINS[c.domain_id])}</span>
+          <span class="pill pill-warm">Level ${c.level}</span>
+          <span class="muted small">⏱ ~${c.est_minutes} phút</span>
+        </div>
+        ${showTimer ? `
+          <div class="timer-box" title="Đồng hồ tự chọn để canh nhịp độ, không giới hạn thời gian">
+            <span id="timer-val">${timer.fmt()}</span>
+            <button type="button" class="ghost" id="timer-toggle">${timer.running ? "Tạm dừng" : "Bắt đầu"}</button>
+            <button type="button" class="ghost" id="timer-reset">↺</button>
+          </div>` : ""}
+      </div>
+      <div class="prose">${md(c.challenge_md)}</div>
+      ${hints ? `<div class="hint-list">${hints}</div>` : ""}
+    </article>`;
+}
+
+function memoryLinksHtml(c) {
+  const skills = c.skills || [];
+  if (!skills.length) return "";
+  const curKey = c.date + (c.extra ? "-extra" : "");
+  const related = S.hist.filter((h) => {
+    const k = h.date + (h.extra ? "-extra" : "");
+    return k !== curKey && (h.skills || []).some((s) => skills.includes(s));
+  }).slice(-6);
+  if (!related.length) return "";
+
+  return `
+    <div class="memory-links">
+      <div class="row-between">
+        <strong>Liên kết ký ức — Các bài trước cùng kỹ năng</strong>
+        <span class="muted small">Bấm để đối chiếu tiến bộ của bạn</span>
+      </div>
+      <div class="memory-chain">
+        ${related.map((h) => {
+          const k = h.date + (h.extra ? "-extra" : "");
+          const shared = (h.skills || []).filter((s) => skills.includes(s)).map(skillName).join(", ");
+          return `<button type="button" class="memory-item" data-open-archive="${esc(k)}">
+            <span>${vnDate(h.date)}</span>
+            <span class="pill ${resultPillCls(h.result)}">${esc(RESULT_LABEL[h.result] || h.result)}</span>
+            <span class="muted small">${esc(shared)}</span>
+          </button>`;
+        }).join("")}
+      </div>
+    </div>`;
+}
+
+function labRecommendHtml(c) {
+  const lab = window.DMCLabs?.labForSkills(c.skills || []);
+  if (!lab) return "";
+  return `
+    <div class="callout callout-accent row-between">
+      <div>
+        <strong>Phòng Mô phỏng liên quan:</strong> ${esc(lab.title)} — tự kéo thông số để thấy trực quan cơ chế của bài này.
+      </div>
+      <button type="button" class="secondary sm" data-open-lab="${esc(lab.id)}">Mở mô phỏng →</button>
+    </div>`;
 }
 
 function renderToday() {
   const t = today(), c = S.cur, el = $("#today");
+  const due = dueSkills(S.hist, t);
+
   if (!c || (c.status === "submitted" && c.date !== t)) {
-    el.innerHTML = `<p>Chưa có đề hôm nay.</p><div class="row"><button id="pick">Nhận đề hôm nay</button></div>`;
+    const last = S.hist[S.hist.length - 1];
+    const lastKey = last ? last.date + (last.extra ? "-extra" : "") : null;
+    el.innerHTML = `
+      <div class="card">
+        <div class="section-head">
+          <h2>Sẵn sàng cho phiên luyện hôm nay</h2>
+          <span class="pill pill-accent">Pool: ${S.poolCount} đề</span>
+        </div>
+        <p class="muted">1 đề tư duy, 5–15 phút, không áp lực điểm số. Sau khi nộp bạn có thể đối thoại đào sâu, bổ túc nền tảng và lưu đúc kết vào sổ riêng.</p>
+        ${due.length ? `<div class="callout callout-warm"><strong>Kỹ năng đến hạn ôn chuyển giao:</strong> ${due.map((s) => `<span class="pill pill-warm">${esc(skillName(s))}</span>`).join(" ")}</div>` : ""}
+        <div class="row" style="margin-top:16px">
+          <button id="pick" type="button">Nhận đề hôm nay</button>
+          <button id="go-journey" class="secondary" type="button">Mở Hành trình &amp; Sổ bài</button>
+          <button id="go-labs" class="secondary" type="button">Vào Phòng Mô phỏng</button>
+        </div>
+        ${!cfg.gh ? `<p class="muted small" style="margin-top:12px">Bạn đang ở chế độ chỉ xem. Nhập GitHub token và Gemini API key trong tab <strong>Cài đặt</strong> để nhận và nộp đề mới.</p>` : ""}
+      </div>
+      ${last ? `
+        <div class="card-subtle">
+          <div class="row-between">
+            <div>
+              <div class="small muted">Bài gần nhất đã hoàn thành</div>
+              <strong>${vnDate(last.date)} · ${esc(DOMAINS[last.domain_id])} (Level ${last.level})</strong>
+              <span class="pill ${resultPillCls(last.result)}" style="margin-left:6px">${esc(RESULT_LABEL[last.result] || last.result)}</span>
+            </div>
+            <button type="button" class="secondary sm" id="open-last-archive">Xem lại &amp; Đối thoại Socratic →</button>
+          </div>
+          ${last.notes ? `<p class="muted small" style="margin-top:8px">${esc(last.notes)}</p>` : ""}
+        </div>` : ""}
+    `;
     $("#pick").onclick = () => run(() => pick(false));
+    $("#go-journey").onclick = () => showTab("journey");
+    $("#go-labs").onclick = () => showTab("labs");
+    if (lastKey) $("#open-last-archive").onclick = () => openArchiveModal(last);
     return;
   }
+
   if (c.status === "open") {
-    const old = c.date !== t ? `<p class="muted">Đề này của ngày ${vnDate(c.date)} và chưa nộp. Làm tiếp, hoặc bỏ để nhận đề hôm nay.</p>` : "";
+    const old = c.date !== t ? `<div class="callout callout-warm" style="margin-bottom:14px">Đề này của ngày <strong>${vnDate(c.date)}</strong> và chưa nộp. Bạn có thể làm tiếp hoặc bỏ qua để nhận đề hôm nay.</div>` : "";
     const left = (c.hints?.length || 0) - (c.hints_revealed || 0);
-    el.innerHTML = `${old}${puzzleCard(c)}
-      <div class="row">${left > 0 ? `<button class="secondary" id="hint">Mở gợi ý (${c.hints_revealed + 1}/${c.hints.length})</button>` : `<span class="muted">Đã mở hết gợi ý.</span>`}
-      ${old ? `<button class="secondary" id="skip">Bỏ đề này</button>` : ""}</div>
-      <label>Câu trả lời của bạn<textarea id="answer" rows="10"></textarea></label>
-      <div class="row"><button id="submit">Nộp bài</button></div>`;
+    el.innerHTML = `${old}${puzzleCardHtml(c, {showTimer: true})}
+      <div class="card">
+        <div class="workspace-toolbar">
+          <label for="answer" class="field-label" style="margin:0">Câu trả lời của bạn</label>
+          <div class="row" style="margin:0">
+            <span id="word-count" class="muted small mono">0 từ</span>
+            <button type="button" class="ghost sm" id="scaffold-btn" title="Tạo khung đánh số câu hỏi">Chèn khung 1. 2. 3.</button>
+          </div>
+        </div>
+        <textarea id="answer" rows="10" placeholder="Trình bày lập luận và kết quả cho từng câu hỏi…"></textarea>
+
+        <details class="doubt-box" id="doubt-details">
+          <summary>Ghi chú nghi ngờ câu chữ của đề (tuỳ chọn — không làm gián đoạn bài làm)</summary>
+          <p class="muted small" style="margin-bottom:6px">Nếu thấy chỗ nào trong đề chưa minh bạch, hãy ghi chú ở đây rồi vẫn giải theo nghĩa chữ chặt nhất. Ghi chú sẽ được lưu kèm bài.</p>
+          <textarea id="doubt-text" rows="2" placeholder="Ví dụ: câu 2 chưa nói rõ có tính cả ngày cuối tuần không…"></textarea>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:0.84rem;cursor:pointer;">
+            <input id="doubt-to-inbox" type="checkbox" style="width:auto;margin:0;"> Gửi luôn ghi chú này vào hộp thư /discuss
+          </label>
+        </details>
+
+        <div class="row" style="margin-top:14px">
+          <button id="submit" type="button">Nộp bài &amp; Chấm</button>
+          ${left > 0 ? `<button class="secondary" id="hint" type="button">Mở gợi ý (${c.hints_revealed + 1}/${c.hints.length})</button>` : `<span class="muted small">Đã mở hết gợi ý.</span>`}
+          <button class="ghost" id="go-ask" type="button">Hỏi cách đọc đề</button>
+          ${old ? `<button class="ghost" id="skip" type="button">Bỏ đề này</button>` : ""}
+        </div>
+      </div>`;
+
     const key = `dmc.draft.${c.pool_id}`;
-    $("#answer").value = localStorage.getItem(key) || "";
-    $("#answer").oninput = (e) => localStorage.setItem(key, e.target.value);
+    const doubtKey = `dmc.doubt.${c.pool_id}`;
+    const ansEl = $("#answer");
+    const doubtEl = $("#doubt-text");
+    ansEl.value = localStorage.getItem(key) || "";
+    doubtEl.value = localStorage.getItem(doubtKey) || "";
+    if (doubtEl.value.trim()) $("#doubt-details").open = true;
+
+    const updateWc = () => { $("#word-count").textContent = `${countWords(ansEl.value)} từ`; };
+    updateWc();
+    ansEl.oninput = (e) => { localStorage.setItem(key, e.target.value); updateWc(); };
+    doubtEl.oninput = (e) => localStorage.setItem(doubtKey, e.target.value);
+
+    $("#scaffold-btn").onclick = () => {
+      const qCount = Math.max(2, Math.min(4, (c.challenge_md.match(/^\d+\.\s/gm) || []).length || 3));
+      const tpl = Array.from({length: qCount}, (_, i) => `${i + 1}. `).join("\n\n");
+      ansEl.value = ansEl.value.trim() ? `${ansEl.value.trim()}\n\n${tpl}` : tpl;
+      localStorage.setItem(key, ansEl.value);
+      updateWc();
+      ansEl.focus();
+    };
+    $("#timer-toggle").onclick = () => timer.toggle();
+    $("#timer-reset").onclick = () => timer.reset();
     if (left > 0) $("#hint").onclick = () => run(hint);
     if (old) $("#skip").onclick = () => confirm("Bỏ đề này (ghi là bỏ qua)?") && run(skip);
+    $("#go-ask").onclick = () => showTab("talk");
     $("#submit").onclick = () => run(submit);
     return;
   }
-  // submitted today
-  el.innerHTML = `${puzzleCard(c)}<div id="fb">${c._feedback_html || ""}</div>
-    <p>Hôm nay đã xong. Hẹn mai!</p>
-    <div class="row"><button class="secondary" id="extra">Làm thêm một đề</button>
-    <button class="secondary" id="appeal">Phản đối cách chấm</button></div>`;
-  if (!c._feedback_html) loadFeedback(c);
+
+  // Submitted today
+  const archiveKey = c.date + (c.extra ? "-extra" : "");
+  el.innerHTML = `${puzzleCardHtml(c)}
+    <div id="fb">${c._feedback_html || `<div class="card muted">Đang tải nhận xét…</div>`}</div>
+    ${labRecommendHtml(c)}
+    ${memoryLinksHtml(c)}
+    <div id="today-debrief"></div>
+    <div class="card">
+      <div class="row-between">
+        <div><strong>Hôm nay đã hoàn thành.</strong> <span class="muted">Hẹn gặp bạn ngày mai hoặc làm thêm nếu muốn.</span></div>
+        <div class="row" style="margin:0">
+          <button class="secondary sm" id="extra" type="button">Làm thêm một đề</button>
+          <button class="ghost sm" id="appeal-toggle" type="button">Phản đối cách chấm</button>
+        </div>
+      </div>
+      <div id="appeal-box" hidden style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px;">
+        <label class="field-label" for="appeal-text">Bạn muốn phản đối điểm nào và vì sao?</label>
+        <textarea id="appeal-text" rows="3" placeholder="Trích rõ câu hỏi và lập luận của bạn…"></textarea>
+        <div class="row">
+          <button id="appeal-send" class="sm" type="button">Gửi phản đối cho phiên rà soát</button>
+          <button id="appeal-cancel" class="ghost sm" type="button">Huỷ</button>
+        </div>
+      </div>
+    </div>`;
+
+  wirePostSubmitLinks(el);
   $("#extra").onclick = () => run(() => pick(true));
-  $("#appeal").onclick = () => run(appeal);
+  $("#appeal-toggle").onclick = () => { $("#appeal-box").hidden = !$("#appeal-box").hidden; };
+  $("#appeal-cancel").onclick = () => { $("#appeal-box").hidden = true; };
+  $("#appeal-send").onclick = () => run(() => submitAppeal(archiveKey, $("#appeal-text").value));
+
+  loadArchiveEntry(archiveKey).then((arch) => {
+    if (S.cur !== c) return;
+    if (!c._feedback_html) {
+      c._feedback_html = arch?.feedback ? feedbackHtml(arch.feedback, c, arch) : arch?.grading
+        ? `<div class="card"><span class="pill ${resultPillCls(arch.result)}">${esc(RESULT_LABEL[arch.result] || arch.result)}</span><div class="prose" style="margin-top:10px">${md(arch.grading)}</div></div>`
+        : "";
+      const fbEl = $("#fb");
+      if (fbEl) fbEl.innerHTML = c._feedback_html;
+    }
+    const debEl = $("#today-debrief");
+    if (debEl && arch) mountDebriefWidget(debEl, archiveKey, arch);
+  });
+}
+
+function wirePostSubmitLinks(root) {
+  root.querySelectorAll("[data-open-archive]").forEach((btn) => {
+    btn.onclick = () => {
+      const k = btn.dataset.openArchive;
+      const entry = S.hist.find((h) => (h.date + (h.extra ? "-extra" : "")) === k);
+      if (entry) openArchiveModal(entry);
+    };
+  });
+  root.querySelectorAll("[data-open-lab]").forEach((btn) => {
+    btn.onclick = () => {
+      showTab("labs", btn.dataset.openLab);
+    };
+  });
 }
 
 async function run(fn) {
   document.querySelectorAll("button").forEach((b) => (b.disabled = true));
-  try { await fn(); } catch (e) { console.error(e); toast(e.message || String(e), 8000); }
+  try { await fn(); } catch (e) { console.error(e); toast(e.message || String(e), 7000); }
   finally { document.querySelectorAll("button").forEach((b) => (b.disabled = false)); }
 }
 
-// ---------- actions ----------
+// ---------- Core Actions ----------
 async function pick(extra) {
   const t = today();
   const hist = await loadHistory();
@@ -188,20 +494,23 @@ async function pick(extra) {
   const due = new Set(dueSkills(hist, t));
   const rank = Object.fromEntries(r.eligible_domain_ids.map((d, i) => [d, i]));
   let pool = await loadPool();
-  if (!pool.length) throw new Error("Pool hết đề. Lần chạy hằng tuần sẽ bổ sung.");
-  // Prefer an unblocked domain; if none in the pool, accept any domain rather than serve nothing.
+  if (!pool.length) throw new Error("Pool hết đề. Hãy chạy /restock để bổ sung.");
   let cands = pool.filter((p) => p.domain_id in rank);
   if (!cands.length) cands = pool;
   const key = (p) => [Math.abs(p.level - r.rolled_level), p.tag !== r.rolled_tag ? 1 : 0,
     (p.skills || []).some((s) => due.has(s)) ? 0 : 1, rank[p.domain_id] ?? 99, p.id];
   cands.sort((a, b) => { const ka = key(a), kb = key(b); for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] < kb[i] ? -1 : 1; return 0; });
   const best = cands[0];
-  const cur = {date: t, pool_id: best.id, domain_id: best.domain_id, tag: best.tag, level: best.level,
+  const cur = {
+    date: t, pool_id: best.id, domain_id: best.domain_id, tag: best.tag, level: best.level,
     base_level: r.current_level, rolled_level: r.rolled_level, level_mode: r.level_mode, est_minutes: best.est_minutes,
     format: best.format, skills: best.skills, challenge_md: best.challenge_md, hints: best.hints, hints_revealed: 0,
-    answer_key_b64: best.answer_b64, rubric_b64: best.rubric_b64, review: best.review, status: "open", extra};
+    answer_key_b64: best.answer_b64, rubric_b64: best.rubric_b64, review: best.review, status: "open", extra,
+  };
+  timer.reset();
   await commit(`Serve challenge ${t}${extra ? " (extra)" : ""}`, [
-    {path: "state/current.json", content: jsonFile(cur)}, {path: best._path, content: null}]);
+    {path: "state/current.json", content: jsonFile(cur)}, {path: best._path, content: null},
+  ]);
   await refresh();
 }
 
@@ -215,15 +524,19 @@ async function hint() {
 
 async function skip() {
   const cur = await readJSON("state/current.json");
+  timer.reset();
   await closeChallenge(cur, {result: "skipped", skills_missed: [], notes: "Bỏ qua trên web."}, null);
   await refresh();
 }
 
 function historyEntry(cur, g) {
-  return {date: cur.date, domain_id: cur.domain_id, tag: cur.tag, level: cur.level, base_level: cur.base_level,
+  return {
+    date: cur.date, domain_id: cur.domain_id, tag: cur.tag, level: cur.level, base_level: cur.base_level,
     result: g.result, hints_used: cur.hints_revealed || 0, format: cur.format, skills: cur.skills || [],
-    skills_missed: g.skills_missed, notes: g.notes || "", pool_id: cur.pool_id, extra: !!cur.extra, domain: DOMAINS[cur.domain_id]};
+    skills_missed: g.skills_missed, notes: g.notes || "", pool_id: cur.pool_id, extra: !!cur.extra, domain: DOMAINS[cur.domain_id],
+  };
 }
+
 async function closeChallenge(cur, g, archiveExtra) {
   const histText = (await readText("state/history.jsonl")) || "";
   const entry = historyEntry(cur, g);
@@ -232,24 +545,30 @@ async function closeChallenge(cur, g, archiveExtra) {
     {path: "state/history.jsonl", content: histText.replace(/\n*$/, "\n") + JSON.stringify(entry) + "\n"},
     {path: "state/current.json", content: jsonFile({...cur, status: "submitted"})},
   ];
-  if (archiveExtra) changes.push({path: `state/archive/${name}.json`, content: jsonFile({...cur, status: "submitted", ...archiveExtra,
-    result: g.result, skills_missed: g.skills_missed, notes: entry.notes})});
+  if (archiveExtra) {
+    const doc = {...cur, status: "submitted", ...archiveExtra, result: g.result, skills_missed: g.skills_missed, notes: entry.notes};
+    S.archiveCache.set(name, doc);
+    changes.push({path: `state/archive/${name}.json`, content: jsonFile(doc)});
+  }
   await commit(`Submit challenge ${cur.date}: ${g.result}`, changes);
 }
 
-// ---------- Gemini ----------
-// Returns {data, model}. Tries each configured model in order; moves on when one is overloaded (429/5xx).
-async function gemini(system, user, schema) {
+// ---------- Gemini API ----------
+async function gemini(system, contentsOrText, schema = null) {
   if (!cfg.gemini) throw new Error("Chưa nhập Gemini API key (tab Cài đặt).");
+  const contents = typeof contentsOrText === "string"
+    ? [{role: "user", parts: [{text: contentsOrText}]}]
+    : contentsOrText;
+  const generationConfig = schema
+    ? {temperature: 0.2, responseMimeType: "application/json", responseSchema: schema}
+    : {temperature: 0.45};
+
   let lastErr;
   for (const model of cfg.models) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": cfg.gemini},
-      body: JSON.stringify({
-        systemInstruction: {parts: [{text: system}]},
-        contents: [{role: "user", parts: [{text: user}]}],
-        generationConfig: {temperature: 0.2, responseMimeType: "application/json", responseSchema: schema},
-      }),
+      method: "POST",
+      headers: {"Content-Type": "application/json", "x-goog-api-key": cfg.gemini},
+      body: JSON.stringify({systemInstruction: {parts: [{text: system}]}, contents, generationConfig}),
     });
     if (!r.ok) {
       lastErr = new Error(`Gemini ${model} ${r.status}: ${(await r.text()).slice(0, 200)}`);
@@ -258,7 +577,7 @@ async function gemini(system, user, schema) {
     }
     const d = await r.json();
     const text = d.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-    return {data: JSON.parse(text), model};
+    return {data: schema ? JSON.parse(text) : text, model};
   }
   throw lastErr || new Error("Chưa cấu hình Gemini model.");
 }
@@ -284,69 +603,364 @@ Kỷ luật chấm (bắt buộc, kiểm trước khi trả kết quả):
 5. Gộp: đếm số câu "đạt" / "một phần" rồi áp đúng dòng "Gộp" của rubric (thường: mọi câu đạt hoặc 3 đạt + 1 một phần = correct). Không tự hạ result vì đã dùng gợi ý; gợi ý đã được tính riêng.
 6. Đáp số tương đương (vd trung bình mỗi xe thay cho tổng, khi phương pháp đúng) không được gọi là "tính sai"; ghi nhận và chỉ ra đại lượng đề hỏi.`;
 
-const GRADE_SCHEMA = {type: "object", properties: {
-  questions: {type: "array", items: {type: "object", properties: {
-    label: {type: "string"}, verdict: {type: "string", enum: ["đạt", "một phần", "chưa đạt"]},
-    comment: {type: "string"}, explicit_version: {type: "string"}}, required: ["label", "verdict", "comment"]}},
-  result: {type: "string", enum: ["correct", "partial", "incorrect", "explore"]},
-  headline: {type: "string"}, takeaway: {type: "string"},
-  skills_missed: {type: "array", items: {type: "string"}}, notes: {type: "string"}},
-  required: ["questions", "result", "headline", "takeaway", "skills_missed", "notes"]};
+const GRADE_SCHEMA = {
+  type: "object",
+  properties: {
+    questions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          label: {type: "string"},
+          verdict: {type: "string", enum: ["đạt", "một phần", "chưa đạt"]},
+          comment: {type: "string"},
+          explicit_version: {type: "string"},
+        },
+        required: ["label", "verdict", "comment"],
+      },
+    },
+    result: {type: "string", enum: ["correct", "partial", "incorrect", "explore"]},
+    headline: {type: "string"},
+    takeaway: {type: "string"},
+    skills_missed: {type: "array", items: {type: "string"}},
+    notes: {type: "string"},
+  },
+  required: ["questions", "result", "headline", "takeaway", "skills_missed", "notes"],
+};
+
+function learnerProfileText() {
+  return (S.lessonsMd.split("## Hồ sơ người học")[1] || "").split("## Ghi chú hệ thống")[0].trim();
+}
 
 async function submit() {
   const answer = $("#answer").value.trim();
-  if (!answer) throw new Error("Viết câu trả lời trước khi nộp.");
+  if (!answer) throw new Error("Hãy viết câu trả lời trước khi nộp.");
+  const doubt = ($("#doubt-text")?.value || "").trim();
+  const doubtToInbox = !!$("#doubt-to-inbox")?.checked;
   const cur = await readJSON("state/current.json");
   if (cur.status !== "open") return refresh();
-  const lessons = (await readText("state/lessons.md")) || "";
-  const profile = (lessons.split("## Hồ sơ người học")[1] || "").split("## Ghi chú hệ thống")[0].trim();
-  toast("Đang chấm…", 20000);
+  if (timer.running) timer.toggle();
+
+  toast("Đang chấm bài…", 20000);
   const {data: g, model} = await gemini(GRADER_RULES, [
     `ĐỀ (domain ${DOMAINS[cur.domain_id]}, level ${cur.level}, đã mở ${cur.hints_revealed} gợi ý):\n${cur.challenge_md}`,
-    `ĐÁP ÁN:\n${b64dec(cur.answer_key_b64)}`, `RUBRIC:\n${b64dec(cur.rubric_b64)}`,
-    `KỸ NĂNG CỦA ĐỀ: ${(cur.skills || []).join(", ")}`, `HỒ SƠ NGƯỜI HỌC:\n${profile}`,
-    `CÂU TRẢ LỜI CỦA NGƯỜI HỌC:\n${answer}`].join("\n\n"), GRADE_SCHEMA);
+    `ĐÁP ÁN:\n${b64dec(cur.answer_key_b64)}`,
+    `RUBRIC:\n${b64dec(cur.rubric_b64)}`,
+    `KỸ NĂNG CỦA ĐỀ: ${(cur.skills || []).join(", ")}`,
+    `HỒ SƠ NGƯỜI HỌC:\n${learnerProfileText()}`,
+    doubt ? `GHI CHÚ NGHI NGỜ CÂU CHỮ CỦA NGƯỜI HỌC:\n${doubt}` : "",
+    `CÂU TRẢ LỜI CỦA NGƯỜI HỌC:\n${answer}`,
+  ].filter(Boolean).join("\n\n"), GRADE_SCHEMA);
+
   g.skills_missed = (g.skills_missed || []).filter((s) => (cur.skills || []).includes(s));
   if (cur.tag !== "explore" && g.questions?.length) {
-    // Gộp chuẩn của mọi rubric: correct = mọi câu đạt hoặc thiếu đúng 1 câu "một phần"; partial = ≥1 đạt; incorrect = không câu nào đạt.
     const v = g.questions.map((q) => q.verdict);
-    const dat = v.filter((x) => x === "đạt").length, mot = v.filter((x) => x === "một phần").length;
+    const dat = v.filter((x) => x === "đạt").length;
+    const mot = v.filter((x) => x === "một phần").length;
     g.result = dat === v.length || (dat === v.length - 1 && mot === 1) ? "correct" : dat > 0 ? "partial" : "incorrect";
   }
+
   const grading = g.questions.map((q) => `${q.label}: ${q.verdict} — ${q.comment}`).join("\n");
-  await closeChallenge(cur, g, {user_answer: answer, grading, feedback: {...g, model}, grader: `gemini:${model}`});
+  const archiveExtra = {
+    user_answer: answer,
+    grading,
+    feedback: {...g, model},
+    grader: `gemini:${model}`,
+    elapsed_seconds: timer.sec || undefined,
+    wording_doubt: doubt || undefined,
+  };
+  await closeChallenge(cur, g, archiveExtra);
+  if (doubt && doubtToInbox) {
+    await appendInbox(`**[Nghi ngờ câu chữ — đề ${cur.date}]** ${doubt}`);
+  }
   localStorage.removeItem(`dmc.draft.${cur.pool_id}`);
+  localStorage.removeItem(`dmc.doubt.${cur.pool_id}`);
+  timer.reset();
   await refresh();
-  S.cur._feedback_html = feedbackHtml({...g, model}, cur);
+  S.cur._feedback_html = feedbackHtml({...g, model}, cur, archiveExtra);
   renderToday();
+  toast("Đã chấm và lưu bài vào Sổ bài học!");
 }
 
-function feedbackHtml(g, cur) {
-  const cls = (v) => v === "đạt" ? "v-dat" : v === "một phần" ? "v-mot" : "v-chua";
-  const qs = g.questions.map((q) => `<h3>${esc(q.label)} <span class="verdict ${cls(q.verdict)}">${esc(q.verdict)}</span></h3>
-    ${md(q.comment)}${q.explicit_version ? `<blockquote>${md("**Đủ ý thì viết thế này:** " + q.explicit_version)}</blockquote>` : ""}`).join("");
-  return `<div class="card"><p><b>${esc(RESULT_LABEL[g.result] || g.result)}</b> · ${cur.hints_revealed || 0} gợi ý. ${esc(g.headline)}</p>
-    ${qs}<p><b>Rút ra:</b> ${esc(g.takeaway)}</p>
-    <p class="muted">Chấm bởi ${esc(g.model || "Gemini")}. Lần chạy hằng tuần sẽ chấm lại độc lập; chỗ nào khác sẽ được đưa ra bàn.</p></div>`;
-}
-async function loadFeedback(c) {
-  const a = await readJSON(`state/archive/${c.date}${c.extra ? "-extra" : ""}.json`).catch(() => null);
-  if (a?.feedback && S.cur === c) { c._feedback_html = feedbackHtml(a.feedback, c); $("#fb").innerHTML = c._feedback_html; }
-  else if (a?.grading && S.cur === c) { $("#fb").innerHTML = `<div class="card"><p><b>${esc(RESULT_LABEL[a.result] || a.result)}</b></p>${md(a.grading)}</div>`; }
+function feedbackHtml(g, cur, arch = null) {
+  const pill = (v) => v === "đạt" ? "pill-ok" : v === "một phần" ? "pill-warn" : "pill-bad";
+  const finalResult = arch?.regrade?.result || arch?.result || g.result;
+  const qs = (g.questions || []).map((q) => `
+    <div class="question-fb">
+      <div class="row-between" style="margin-bottom:6px">
+        <strong style="font-size:0.98rem">Câu ${esc(q.label.replace(/^Câu\s*/i, ""))}</strong>
+        <span class="pill ${pill(q.verdict)}">${esc(q.verdict)}</span>
+      </div>
+      <div class="prose">${md(q.comment)}</div>
+      ${q.explicit_version ? `<blockquote>${md("**Đủ ý thì viết thế này:** " + q.explicit_version)}</blockquote>` : ""}
+    </div>`).join("");
+
+  return `
+    <section class="card">
+      <div class="verdict-head">
+        <span class="pill ${resultPillCls(finalResult)}" style="font-size:0.86rem;padding:4px 12px">${esc(RESULT_LABEL[finalResult] || finalResult)}</span>
+        <span class="muted small">${cur.hints_revealed || 0} gợi ý</span>
+        ${arch?.regrade ? `<span class="pill pill-accent">Đã chấm lại (${vnDate(arch.regrade.date)})</span>` : ""}
+      </div>
+      <p style="font-weight:500;margin-bottom:10px">${esc(g.headline)}</p>
+      ${arch?.regrade ? `<div class="callout callout-ok" style="margin-bottom:12px"><strong>Ghi chú chấm lại:</strong> ${esc(arch.regrade.reason)}</div>` : ""}
+      ${qs}
+      ${g.takeaway ? `<div class="takeaway-box"><div class="takeaway-label">Nguyên tắc rút ra</div><div>${md(g.takeaway)}</div></div>` : ""}
+      <p class="muted small" style="margin-top:12px">Chấm bởi <code>${esc(g.model || arch?.grader || "Gemini")}</code>. Bạn có thể đối thoại trực tiếp ngay bên dưới hoặc phản đối để phiên chạy tuần xem lại.</p>
+    </section>`;
 }
 
-async function appeal() {
-  const text = prompt("Bạn phản đối điểm nào, vì sao?");
-  if (!text) return;
-  const c = S.cur, path = `state/archive/${c.date}${c.extra ? "-extra" : ""}.json`;
+async function loadArchiveEntry(key) {
+  if (S.archiveCache.has(key)) return S.archiveCache.get(key);
+  const a = await readJSON(`state/archive/${key}.json`).catch(() => null);
+  if (a) S.archiveCache.set(key, a);
+  return a;
+}
+
+async function submitAppeal(archiveKey, text) {
+  const clean = (text || "").trim();
+  if (!clean) throw new Error("Hãy ghi rõ điểm bạn muốn phản đối.");
+  const path = `state/archive/${archiveKey}.json`;
   const a = await readJSON(path);
   if (!a) throw new Error("Không tìm thấy bài đã lưu.");
-  a.appeal = [a.appeal, `(${today()}) ${text}`].filter(Boolean).join("\n");
-  await commit(`Appeal for ${c.date}`, [{path, content: jsonFile(a)}]);
-  toast("Đã ghi lời phản đối. Lần chạy hằng tuần sẽ xét lại.");
+  a.appeal = [a.appeal, `(${today()}) ${clean}`].filter(Boolean).join("\n");
+  await commit(`Appeal for ${archiveKey}`, [{path, content: jsonFile(a)}]);
+  S.archiveCache.set(archiveKey, a);
+  toast("Đã ghi lời phản đối. Phiên chạy hằng tuần sẽ xét lại.");
+  const box = $("#appeal-box");
+  if (box) box.hidden = true;
 }
 
-// ---------- talk tab ----------
+// ---------- Socratic Debrief & Mini-Lesson Chat ----------
+const DEBRIEF_SYSTEM = `Bạn là người đồng hành tư duy Socratic của "Daily Mind Challenge".
+Nhiệm vụ của bạn sau khi người học đã nộp bài:
+- Giải thích cơ chế sâu sắc bằng tiếng Việt tự nhiên, thẳng thắn, cụ thể, không giáo điều, không phán xét.
+- Khi người học xin "bổ túc nền tảng": giảng một mini-lesson ngắn gọn, trực quan, dễ hiểu cho người không chuyên ngành (nhớ giải nghĩa thuật ngữ, dùng ví dụ số nhỏ tính tay được).
+- Khi người học xin "ví dụ đời thường": đưa tình huống đời sống Việt Nam / quốc tế có CÙNG cấu trúc logic với đề.
+- Khi người học muốn "tập nhanh phản ví dụ": đưa ra 1 phát biểu cụ thể và mời người học tự dựng 1 tình huống cụ thể (không chỉ nhận xét chung chung), rồi góp ý ngay.
+- Khi người học tranh luận cách chấm: đối chiếu trung thực với đề, đáp án và rubric; nếu người học có lý thì thừa nhận rõ ràng và gợi ý họ bấm "Phản đối cách chấm" để cập nhật lịch sử.
+- Không bao giờ dùng các từ "quiz", "test", "exam". Không cho điểm số kiểu 6/10.`;
+
+const DEBRIEF_CHIPS = [
+  {label: "Bổ túc nền tảng lĩnh vực này", prompt: "Hãy dạy tôi một mini-lesson ngắn gọn về nền tảng kiến thức đứng sau bài này (giải thích dễ hiểu cho người không chuyên ngành, kèm ví dụ số nhỏ)."},
+  {label: "Cho ví dụ đời thường cùng cơ chế", prompt: "Hãy cho tôi 1–2 ví dụ đời thường hoàn toàn khác nhưng dùng đúng cùng cơ chế tư duy của bài này."},
+  {label: "Tập nhanh dựng 1 phản ví dụ", prompt: "Hãy cho tôi một bài tập nhỏ 2 phút để luyện kỹ năng dựng phản ví dụ cụ thể gắn với cơ chế của bài này."},
+  {label: "Hỏi lại / tranh luận cách chấm", prompt: "Tôi muốn kiểm tra lại phần chấm bài: chỗ nào trong bài làm của tôi thật sự đáng trừ và chỗ nào có thể hiểu theo hướng khác?"},
+];
+
+function mountDebriefWidget(container, archiveKey, arch) {
+  if (!S.debriefThreads.has(archiveKey)) S.debriefThreads.set(archiveKey, []);
+  const thread = S.debriefThreads.get(archiveKey);
+  const savedNotes = arch.debrief_notes || [];
+
+  const renderDebrief = () => {
+    container.innerHTML = `
+      <section class="card debrief-card">
+        <div class="section-head">
+          <h2>Đối thoại Socratic &amp; Bổ túc nền tảng</h2>
+          <span class="pill pill-accent">Đào sâu sau bài</span>
+        </div>
+        <p class="muted">Đừng dừng ở kết quả chấm — hỏi "vì sao", xin bổ túc kiến thức nền, luyện phản ví dụ, hoặc lưu lại đúc kết của riêng bạn vào Sổ bài học.</p>
+
+        <div class="chip-row">
+          ${DEBRIEF_CHIPS.map((ch, idx) => `<button type="button" class="chip" data-chip="${idx}">${esc(ch.label)}</button>`).join("")}
+        </div>
+
+        ${thread.length ? `
+          <div class="chat-thread" id="chat-thread-${esc(archiveKey)}">
+            ${thread.map((m, idx) => `
+              <div class="chat-msg ${m.role === "user" ? "user" : "ai"}">
+                <div class="prose">${m.role === "user" ? esc(m.text) : md(m.text)}</div>
+                ${m.role === "model" ? `
+                  <div class="chat-msg-actions">
+                    <button type="button" class="ghost sm" data-save-note="${idx}">★ Lưu đúc kết vào Sổ bài</button>
+                  </div>` : ""}
+              </div>`).join("")}
+          </div>` : ""}
+
+        <div class="chat-input-row">
+          <textarea class="debrief-input" rows="2" placeholder="Hỏi thêm về bài này, xin ví dụ, hoặc tranh luận một bước giải…"></textarea>
+          <button type="button" class="debrief-send">Gửi</button>
+        </div>
+
+        ${savedNotes.length ? `
+          <div class="callout callout-ok" style="margin-top:14px">
+            <strong>Đúc kết đã lưu cho bài này (${savedNotes.length}):</strong>
+            <div class="prose" style="margin-top:6px">
+              ${savedNotes.map((n) => `<div style="padding:6px 0;border-top:1px solid var(--line);"><span class="muted small">${vnDate(n.date)}</span>${md(n.text)}</div>`).join("")}
+            </div>
+          </div>` : ""}
+      </section>
+    `;
+
+    const inputEl = container.querySelector(".debrief-input");
+    const sendMsg = async (text) => {
+      const clean = text.trim();
+      if (!clean) return;
+      thread.push({role: "user", text: clean});
+      renderDebrief();
+      const box = container.querySelector(".chat-thread");
+      if (box) box.scrollTop = box.scrollHeight;
+
+      const contextPreamble = [
+        `NGỮ CẢNH BÀI LUYỆN (${vnDate(arch.date)}, ${DOMAINS[arch.domain_id]}, Level ${arch.level}):`,
+        `ĐỀ:\n${arch.challenge_md}`,
+        arch.answer_key_b64 ? `ĐÁP ÁN MẪU:\n${b64dec(arch.answer_key_b64)}` : "",
+        arch.rubric_b64 ? `RUBRIC:\n${b64dec(arch.rubric_b64)}` : "",
+        `BÀI LÀM CỦA NGƯỜI HỌC:\n${arch.user_answer || "(không có)"}`,
+        `NHẬN XÉT CHẤM:\n${arch.grading || ""}`,
+        `HỒ SƠ NGƯỜI HỌC:\n${learnerProfileText()}`,
+      ].filter(Boolean).join("\n\n");
+
+      const contents = [
+        {role: "user", parts: [{text: contextPreamble + "\n\n---\nCâu hỏi đầu tiên của người học:\n" + thread[0].text}]},
+        ...thread.slice(1).map((m) => ({role: m.role === "user" ? "user" : "model", parts: [{text: m.text}]})),
+      ];
+
+      toast("Đang suy nghĩ…", 15000);
+      try {
+        const {data: reply} = await gemini(DEBRIEF_SYSTEM, contents, null);
+        thread.push({role: "model", text: reply});
+      } catch (e) {
+        thread.pop();
+        throw e;
+      }
+      renderDebrief();
+      const box2 = container.querySelector(".chat-thread");
+      if (box2) box2.scrollTop = box2.scrollHeight;
+    };
+
+    container.querySelectorAll("[data-chip]").forEach((b) => {
+      b.onclick = () => run(() => sendMsg(DEBRIEF_CHIPS[Number(b.dataset.chip)].prompt));
+    });
+    container.querySelector(".debrief-send").onclick = () => run(() => sendMsg(inputEl.value));
+    inputEl.onkeydown = (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); run(() => sendMsg(inputEl.value)); }
+    };
+    container.querySelectorAll("[data-save-note]").forEach((b) => {
+      b.onclick = () => run(async () => {
+        const msg = thread[Number(b.dataset.saveNote)];
+        if (!msg) return;
+        const path = `state/archive/${archiveKey}.json`;
+        const fresh = await readJSON(path);
+        if (!fresh) throw new Error("Không tìm thấy file archive để lưu.");
+        fresh.debrief_notes = fresh.debrief_notes || [];
+        fresh.debrief_notes.push({date: today(), text: msg.text});
+        await commit(`Save debrief note for ${archiveKey}`, [{path, content: jsonFile(fresh)}]);
+        S.archiveCache.set(archiveKey, fresh);
+        arch.debrief_notes = fresh.debrief_notes;
+        toast("Đã lưu đúc kết vào Sổ bài học!");
+        renderDebrief();
+      });
+    });
+  };
+
+  renderDebrief();
+}
+
+// ---------- Journey Tab & Archive Detail Modal ----------
+function renderJourney() {
+  const el = $("#journey-root");
+  if (!el || !window.DMCJourney) return;
+  window.DMCJourney.render(el, {
+    hist: S.hist,
+    due: dueSkills(S.hist, today()),
+    baseLevel: currentLevel(S.hist),
+    lessonsMd: S.lessonsMd,
+    domains: DOMAINS,
+    resultLabel: RESULT_LABEL,
+    vnDate,
+    esc,
+    md,
+  }, {
+    openArchive: (entry) => openArchiveModal(entry),
+  });
+}
+
+async function openArchiveModal(entry) {
+  const key = entry.date + (entry.extra ? "-extra" : "");
+  const modal = $("#archive-modal");
+  const titleEl = $("#modal-title");
+  const bodyEl = $("#modal-body");
+  titleEl.textContent = `${vnDate(entry.date)} · ${DOMAINS[entry.domain_id] || ""} (Level ${entry.level})`;
+  bodyEl.innerHTML = `<p class="muted">Đang tải chi tiết bài luyện…</p>`;
+  modal.hidden = false;
+
+  const arch = await loadArchiveEntry(key);
+  if (!arch) {
+    bodyEl.innerHTML = `
+      <div class="callout callout-warm">
+        Bài ngày <strong>${vnDate(entry.date)}</strong> nằm trong giai đoạn đầu (chỉ lưu tóm tắt trong <code>state/history.jsonl</code>, chưa có file chi tiết trong <code>state/archive/</code>).
+      </div>
+      <div class="card-subtle" style="margin-top:12px">
+        <div class="meta-pills" style="margin-bottom:8px">
+          <span class="pill ${resultPillCls(entry.result)}">${esc(RESULT_LABEL[entry.result] || entry.result)}</span>
+          <span class="pill pill-muted">Level ${entry.level}</span>
+          ${(entry.skills || []).map((s) => `<span class="pill ${(entry.skills_missed || []).includes(s) ? "pill-warm" : "pill-muted"}">${esc(skillName(s))}</span>`).join("")}
+        </div>
+        <p>${esc(entry.notes || "Không có ghi chú.")}</p>
+      </div>`;
+    return;
+  }
+
+  const ansKey = arch.answer_key_b64 ? b64dec(arch.answer_key_b64) : "";
+  const rubric = arch.rubric_b64 ? b64dec(arch.rubric_b64) : "";
+  const lab = window.DMCLabs?.labForSkills(arch.skills || []);
+
+  bodyEl.innerHTML = `
+    <div class="meta-pills" style="margin-bottom:12px">
+      <span class="pill ${resultPillCls(arch.result)}">${esc(RESULT_LABEL[arch.result] || arch.result)}</span>
+      <span class="pill pill-muted">${TAG_LABEL[arch.tag] || arch.tag}</span>
+      <span class="pill pill-muted">${arch.hints_revealed || 0} gợi ý</span>
+      ${(arch.skills || []).map((s) => `<span class="pill ${(arch.skills_missed || []).includes(s) ? "pill-warm" : "pill-muted"}">${esc(skillName(s))}</span>`).join("")}
+    </div>
+
+    <div class="card-subtle prose">${md(arch.challenge_md)}</div>
+
+    ${arch.user_answer ? `
+      <h3>Câu trả lời của bạn</h3>
+      <div class="card-subtle prose">${md(arch.user_answer)}</div>` : ""}
+
+    ${arch.wording_doubt ? `
+      <div class="callout callout-warm"><strong>Ghi chú nghi ngờ câu chữ:</strong> ${esc(arch.wording_doubt)}</div>` : ""}
+
+    <div style="margin-top:14px">
+      ${arch.feedback ? feedbackHtml(arch.feedback, arch, arch) : `<div class="card-subtle prose"><strong>Nhận xét:</strong>${md(arch.grading || "")}</div>`}
+    </div>
+
+    ${lab ? `
+      <div class="callout callout-accent row-between" style="margin-bottom:14px">
+        <span><strong>Mô phỏng cơ chế bài này:</strong> ${esc(lab.title)}</span>
+        <button type="button" class="secondary sm" id="modal-open-lab">Mở mô phỏng →</button>
+      </div>` : ""}
+
+    ${ansKey ? `
+      <details class="doubt-box" style="margin-bottom:16px">
+        <summary>Xem đáp án chuẩn &amp; rubric chấm</summary>
+        <div class="prose" style="margin-top:8px">
+          <h4>Đáp án chuẩn</h4>
+          ${md(ansKey)}
+          ${rubric ? `<h4>Rubric</h4>${md(rubric)}` : ""}
+        </div>
+      </details>` : ""}
+
+    <div id="modal-debrief"></div>
+  `;
+
+  if (lab) {
+    $("#modal-open-lab").onclick = () => {
+      modal.hidden = true;
+      showTab("labs", lab.id);
+    };
+  }
+  mountDebriefWidget($("#modal-debrief"), key, arch);
+}
+
+$("#modal-close").onclick = () => { $("#archive-modal").hidden = true; };
+$("#archive-modal").onclick = (e) => { if (e.target.id === "archive-modal") $("#archive-modal").hidden = true; };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#archive-modal").hidden = true; });
+
+// ---------- Talk Tab (/ask & /discuss) ----------
 const ASK_RULES = `Bạn trả lời câu hỏi về cách hiểu một đề tư duy, bằng tiếng Việt. Bạn KHÔNG có đáp án và không được gợi ý hướng giải.
 - Hỏi về hình thức trả lời hoặc câu chữ mơ hồ: trả lời rõ, nêu cách đọc đúng mà không nghiêng về đáp án nào.
 - Hỏi điều đề đã nói rõ, hoặc trả lời sẽ làm lộ hướng giải: từ chối ngắn gọn, chỉ ra đoạn đề liên quan, nhắc dùng gợi ý nếu cần.
@@ -359,10 +973,16 @@ async function ask() {
   if (!q) return;
   const cur = await readJSON("state/current.json");
   if (!cur || cur.status !== "open") throw new Error("Không có đề đang mở.");
-  const {data: r} = await gemini(ASK_RULES, `ĐỀ:\n${cur.challenge_md}\n\nCÂU HỎI:\n${q}`, {type: "object",
-    properties: {answer: {type: "string"}, declined: {type: "boolean"}, wording_issue: {type: "boolean"}}, required: ["answer", "declined", "wording_issue"]});
-  $("#ask-out").hidden = false; $("#ask-out").innerHTML = md(r.answer);
-  if (r.wording_issue) await appendInbox(`**[Câu chữ mơ hồ — đề ${cur.date}]** ${q}\n\n> ${r.answer.replace(/\n/g, "\n> ")}`);
+  const {data: r} = await gemini(ASK_RULES, `ĐỀ:\n${cur.challenge_md}\n\nCÂU HỎI:\n${q}`, {
+    type: "object",
+    properties: {answer: {type: "string"}, declined: {type: "boolean"}, wording_issue: {type: "boolean"}},
+    required: ["answer", "declined", "wording_issue"],
+  });
+  $("#ask-out").hidden = false;
+  $("#ask-out").innerHTML = md(r.answer);
+  if (r.wording_issue && cfg.gh) {
+    await appendInbox(`**[Câu chữ mơ hồ — đề ${cur.date}]** ${q}\n\n> ${r.answer.replace(/\n/g, "\n> ")}`);
+  }
 }
 
 async function appendInbox(text) {
@@ -370,33 +990,69 @@ async function appendInbox(text) {
   await commit(`Inbox: ${today()}`, [{path: "state/inbox.md", content: cur.replace(/\n*$/, "\n") + `\n## ${today()}\n${text}\n`}]);
   await loadInbox();
 }
+
 async function discuss() {
   const t = $("#discuss-text").value.trim();
   if (!t) return;
   await appendInbox(t);
   $("#discuss-text").value = "";
-  toast("Đã gửi. Lần chạy hằng tuần sẽ trả lời ở đây.");
+  toast("Đã gửi vào hộp thư. Phiên chạy hằng tuần sẽ trả lời ở đây.");
 }
+
 async function loadInbox() {
   const t = await readText("state/inbox.md");
   $("#inbox").innerHTML = t ? md(t) : `<p class="muted">Chưa có góp ý nào.</p>`;
 }
 
-// ---------- wiring ----------
-function showTab(name) {
-  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
-  for (const n of ["today", "talk", "settings"]) $(`#tab-${n}`).hidden = n !== name;
-  if (name === "talk" && cfg.gh) loadInbox().catch((e) => toast(e.message));
+// ---------- Navigation & Settings Wiring ----------
+function showTab(name, subParam = null) {
+  S.activeTab = name;
+  document.querySelectorAll(".tab").forEach((b) => {
+    const isAct = b.dataset.tab === name;
+    b.classList.toggle("active", isAct);
+    b.setAttribute("aria-selected", String(isAct));
+  });
+  for (const n of ["today", "journey", "labs", "talk", "settings"]) {
+    $(`#tab-${n}`).hidden = n !== name;
+  }
+  if (name === "journey") renderJourney();
+  if (name === "labs" && window.DMCLabs) window.DMCLabs.render($("#labs-root"), subParam);
+  if (name === "talk") loadInbox().catch((e) => toast(e.message));
 }
+
 document.querySelectorAll(".tab").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
 $("#ask-btn").onclick = () => run(ask);
 $("#discuss-btn").onclick = () => run(discuss);
-$("#cfg-gh").value = cfg.gh; $("#cfg-gemini").value = cfg.gemini; $("#cfg-model").value = localStorage.getItem("dmc.model") || "";
-$("#cfg-save").onclick = () => {
-  localStorage.setItem("dmc.gh", $("#cfg-gh").value.trim());
-  localStorage.setItem("dmc.gemini", $("#cfg-gemini").value.trim());
-  const m = $("#cfg-model").value.trim(); m ? localStorage.setItem("dmc.model", m) : localStorage.removeItem("dmc.model");
-  $("#cfg-msg").textContent = "Đã lưu.";
-  showTab("today"); run(refresh);
+$("#inbox-refresh").onclick = () => run(loadInbox);
+
+$("#theme-toggle").onclick = () => {
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark" ||
+    (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+  const next = isDark ? "light" : "dark";
+  localStorage.setItem("dmc.theme", next);
+  $("#cfg-theme").value = next;
+  applyTheme(next);
 };
+
+$("#cfg-gh").value = cfg.gh;
+$("#cfg-gemini").value = cfg.gemini;
+$("#cfg-model").value = localStorage.getItem("dmc.model") || "";
+$("#cfg-theme").value = cfg.theme;
+
+$("#cfg-save").onclick = () => {
+  const ghVal = $("#cfg-gh").value.trim();
+  const gemVal = $("#cfg-gemini").value.trim();
+  const mVal = $("#cfg-model").value.trim();
+  const tVal = $("#cfg-theme").value;
+  ghVal ? localStorage.setItem("dmc.gh", ghVal) : localStorage.removeItem("dmc.gh");
+  gemVal ? localStorage.setItem("dmc.gemini", gemVal) : localStorage.removeItem("dmc.gemini");
+  mVal ? localStorage.setItem("dmc.model", mVal) : localStorage.removeItem("dmc.model");
+  localStorage.setItem("dmc.theme", tVal);
+  applyTheme(tVal);
+  $("#cfg-msg").textContent = "Đã lưu.";
+  toast("Đã lưu cài đặt!");
+  showTab("today");
+  run(refresh);
+};
+
 run(refresh);

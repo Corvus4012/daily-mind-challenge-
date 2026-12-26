@@ -2,10 +2,10 @@
 
 A daily thinking challenge for one user: 1 puzzle a day, 5–15 minutes, no pressure.
 Puzzles are generated and independently vetted ahead of time (`/restock`), then served instantly.
-**Daily use happens in the web app** (`docs/`, GitHub Pages): it serves puzzles and hints with code, Gemini grades answers,
-and every change is committed to this repo through the GitHub API. Claude runs once a week (`commands/weekly.md`):
-reflect and re-grade Gemini's work, answer the inbox, sync Notion, restock.
-The chat commands below still work in a Claude session as a fallback.
+**Daily use happens in the web app** (`docs/`, GitHub Pages): it serves puzzles and hints with code, Gemini API grades answers and runs Socratic debrief,
+and every change is committed to this repo through the GitHub API. Weekly orchestration (`commands/weekly.md`) runs on an Antigravity agent session (model mapping from original Claude spec: **Opus ↔ Gemini Carbon / Neon (`High`/`Extra`)**, **Sonnet ↔ Gemini Helium (`High`/`Extra`)** [fallback Hydrogen], **Haiku ↔ Gemini Helium (`Low`/`Medium`)**):
+reflect and re-grade web grading, answer the inbox, sync Notion, restock.
+The chat commands below still work in an agent session as a fallback.
 When the user types a command, read its spec in `commands/` and run exactly that command, nothing extra.
 
 ## Commands
@@ -33,7 +33,7 @@ When the user types a command, read its spec in `commands/` and run exactly that
 - `state/archive/`: each served puzzle with the user's answer and grading. `state/brief.md`: latest reflect brief for the puzzle writer.
 - `state/lessons.md`: lessons for the puzzle writer and the learner profile. Read before `/restock` and `/submit`.
 - Notion "Daily Mind Challenge — Sổ bài học": the learner's own record of lessons, written at each `/submit`.
-- `docs/`: the web app (`app.js` mirrors `engine/` pick/hint/close; keep formats in sync). `state/inbox.md`: /discuss notes from the web, answered weekly.
+- `docs/`: the web app (`index.html`, `style.css`, `app.js`, `journey.js`, `labs.js` — mirrors `engine/` pick/hint/close, adds Thinking Map & Notebook, Socratic Debrief, and Interactive Simulators; keep formats in sync). `state/inbox.md`: /discuss notes from the web, answered weekly.
 - `pool/`: vetted puzzles waiting to be served. `logs/review.jsonl`: every vetting outcome.
 - `engine/roll.py`: base level and the daily roll. `engine/dmc.py`: pool and challenge state. `engine/metrics.py`: health.
 

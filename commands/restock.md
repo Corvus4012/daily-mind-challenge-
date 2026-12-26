@@ -9,13 +9,13 @@ Người dùng đã đồng ý cho lệnh này tạo subagent để giải mù v
 - `python3 engine/dmc.py plan n`: danh sách slot (domain, level, tag, target_skill).
 - Đọc `state/lessons.md` (bài học cho người ra đề), các mục Levels trong `CLAUDE.md`, và playbook ở cuối file này.
 - `python3 engine/dmc.py skills`: bảng kỹ năng. Mỗi đề gắn 1–3 kỹ năng từ bảng này.
-- **Reflect** (1 subagent mới, `model: sonnet`, mỗi lần restock một lần; bỏ qua khi `state/archive/` không có bài mới
+- **Reflect** (1 subagent mới, **Gemini Helium `High`/`Extra`** — tương đương Sonnet, mỗi lần restock một lần; bỏ qua khi `state/archive/` không có bài mới
   kể từ lần reflect trước, ghi trong dòng đầu `state/brief.md`): prompt = BRIEF REFLECT + nội dung các file archive mới
   (giải mã `answer_key_b64`, `rubric_b64`) + mục "Hồ sơ người học" trong `state/lessons.md`.
   Ghi kết quả vào `state/brief.md` (ghi đè). Người ra đề đọc brief này cùng lessons trước khi sinh.
   Chỗ reflect chấm khác session chính: KHÔNG tự sửa lịch sử; ghi vào "Ghi chú hệ thống" để trao đổi qua `/discuss`.
 
-## 1. Sinh (session chính)
+## 1. Sinh (session chính — Gemini Neon/Carbon `High`/`Extra`, tương đương Opus)
 Viết 1 candidate cho mỗi slot, cộng thêm ceil(n/4) slot dự phòng (domain khác, level nền) để bù đề bị loại.
 Mỗi candidate là một file JSON trong scratchpad (KHÔNG ghi vào repo khi chưa qua kiểm định):
 ```json
@@ -41,7 +41,7 @@ Tiêu chuẩn của đề:
 - Các đề trong cùng một lần restock dùng format khác nhau khi có thể.
 
 ## 2. Giải mù (subagent, chạy song song)
-Mỗi candidate một subagent mới (`subagent_type: general-purpose`; `model: sonnet` cho level 1–3, `opus` cho level 4–5).
+Mỗi candidate một subagent mới: **Gemini Helium (`High`/`Extra`)** [tương đương Sonnet, fallback Hydrogen] cho level 1–3; **Gemini Neon / Carbon (`High`/`Extra`)** [tương đương Opus] cho level 4–5; tác vụ nhẹ tương đương Haiku dùng **Gemini Helium (`Low`/`Medium`)**. (Nếu gọi qua tool chỉ nhận nhãn tier trừu tượng, dùng `flash` cho L1–3 và `pro` / `inherit` cho L4–5.)
 Tạo tất cả trong cùng một lượt để chúng chạy song song, rồi đợi kết quả của từng agent.
 Prompt = BRIEF GIẢI MÙ + `challenge_md`. Tuyệt đối không đưa answer, rubric, hints hay claims.
 Đề tag lookup: thay dòng "không tra web" trong brief bằng "được dùng WebSearch, chỉ để tra đúng dữ kiện đề yêu cầu".

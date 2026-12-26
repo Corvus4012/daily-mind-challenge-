@@ -71,8 +71,5 @@ Thêm dòng mới khi người dùng chỉ ra lỗi của đề, hoặc khi mộ
 - Cách phản hồi hợp: thẳng, chỉ ra cơ chế; thích được giải nghĩa nền tảng khi gặp domain lạ (đã xin bổ túc kinh tế ngày 19/10).
 
 ## Ghi chú hệ thống (chờ trao đổi qua /discuss)
-- (25/10) Tác vụ tự động chạy trong phiên chính lần đầu: chạy được, push thành công (+4 đề).
-- (01/11) Reflect chấm bài 31/10 là partial, không đồng ý nâng lên correct sau appeal. Nếu theo reflect thì level nền là 3, không phải 4. Lịch sử chưa sửa.
-- (06/12) Gemini gộp sai 2 lần (17/11, 04/12) dù đã có luật; phần gộp giờ tính bằng code trong docs/app.js.
-- (26/11) Đề xuất hạ level nền 4 → 3 và nâng 17/11 lên "đạt": chờ người dùng trả lời trong hộp thư.
-- (01/11) Base level 4 nhưng 4 đề còn trong pool đều L2 (lệch 2 bậc, pick không dùng được) → ngày nào cũng phải sinh đề tại chỗ cho tới khi pool có đề L3–5.
+- (06/12) Đã áp dụng quyết định của người dùng: hạ level nền 4 → 3, nâng 17/11 và 04/12 lên "đạt", chuyển gộp kết quả sang code trong `docs/app.js`, siết giới hạn đề L1–3 ≤ 200 từ, ≤ 3 câu, có dòng "Dữ kiện chốt".
+- (26/12) Tiếp quản và nâng cấp web app: bổ sung Bản đồ Tư duy & Sổ bài học sống, Đối thoại Socratic sau khi nộp bài, Phòng Mô phỏng tương tác, ghi chú nghi ngờ câu chữ; nạp lại pool L3–4 theo chuẩn mới.
