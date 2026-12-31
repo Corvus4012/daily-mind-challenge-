@@ -99,9 +99,15 @@ def due_skills(hist, on_date):
     """Skills missed at least REVIEW_DUE_AFTER_DAYS ago and not shown correctly since."""
     due = {}
     for i, h in enumerate(hist):
+        if h.get("result") == "skipped":
+            continue
         for skill in h.get("skills_missed", []):
-            later_ok = any(skill in g.get("skills", []) and skill not in g.get("skills_missed", [])
-                           for g in hist[i + 1:])
+            later_ok = any(
+                g.get("result") != "skipped"
+                and skill in g.get("skills", [])
+                and skill not in g.get("skills_missed", [])
+                for g in hist[i + 1:]
+            )
             age = (date.fromisoformat(on_date) - date.fromisoformat(h["date"])).days
             if not later_ok and age >= REVIEW_DUE_AFTER_DAYS:
                 due.setdefault(skill, {"skill": skill, "label": SKILLS.get(skill, skill),
@@ -233,6 +239,19 @@ def cmd_reject(path):
     _out({"rejected": c.get("reason") or (c.get("review") or {}).get("reason")})
 
 
+def _next_extra_index(hist, on_date):
+    return sum(1 for h in hist if h.get("date") == on_date and h.get("extra")) + 1
+
+
+def _archive_key(cur):
+    if cur.get("archive_key"):
+        return cur["archive_key"]
+    if not cur.get("extra"):
+        return cur["date"]
+    idx = cur.get("extra_index", 1)
+    return f"{cur['date']}-extra" if idx <= 1 else f"{cur['date']}-extra-{idx}"
+
+
 def cmd_pick(extra=False):
     t = today()
     if CURRENT.exists():
@@ -244,8 +263,10 @@ def cmd_pick(extra=False):
             _out({"status": "open_previous", "date": cur.get("date"), "domain_id": cur.get("domain_id")})
             sys.exit(3)
     hist = roll.load()
+    extra_index = _next_extra_index(hist, t) if extra else 0
+    seed_suffix = "" if not extra else ("-extra" if extra_index == 1 else f"-extra-{extra_index}")
     # Seeded by date: re-running pick on the same day (e.g. after a just-in-time restock) gives the same roll.
-    r = roll.roll(t, hist, random.Random(t + ("-extra" if extra else "")))
+    r = roll.roll(t, hist, random.Random(t + seed_suffix))
     due = {d["skill"] for d in due_skills(hist, t)}
     rank = {d: i for i, d in enumerate(r["eligible_domain_ids"])}
     candidates = [p for p in load_pool()
@@ -260,14 +281,18 @@ def cmd_pick(extra=False):
         rank[p["domain_id"]],
         p["id"],
     ))
-    _write(CURRENT, {
+    cur_doc = {
         "date": t, "pool_id": best["id"], "domain_id": best["domain_id"], "tag": best["tag"],
         "level": best["level"], "base_level": r["current_level"], "rolled_level": r["rolled_level"],
         "level_mode": r["level_mode"], "est_minutes": best["est_minutes"], "format": best["format"],
         "skills": best["skills"], "challenge_md": best["challenge_md"], "hints": best["hints"],
         "hints_revealed": 0, "answer_key_b64": best["answer_b64"], "rubric_b64": best["rubric_b64"],
         "review": best.get("review"), "status": "open", "extra": extra,
-    })
+    }
+    if extra_index > 1:
+        cur_doc["extra_index"] = extra_index
+        cur_doc["archive_key"] = f"{t}-extra-{extra_index}"
+    _write(CURRENT, cur_doc)
     (POOL / f"{best['id']}.json").unlink()
     _out({"status": "picked", "pool_id": best["id"], "date": t, "domain": roll.DOMAINS[best["domain_id"]],
           "tag": best["tag"], "level": best["level"], "level_mode": r["level_mode"],
@@ -304,18 +329,22 @@ def cmd_reveal():
 def cmd_close(raw):
     cur = _current_open()
     extra = json.loads(raw)
+    if "result" not in extra:
+        sys.exit("missing required field: result")
     missed = extra.get("skills_missed", [])
     if not set(missed) <= set(cur.get("skills", [])):
         sys.exit(f"skills_missed must be a subset of this challenge's skills {cur.get('skills')}")
+    name = _archive_key(cur)
     entry = {
         "date": cur["date"], "domain_id": cur["domain_id"], "tag": cur["tag"], "level": cur["level"],
         "base_level": cur["base_level"], "result": extra["result"], "hints_used": cur.get("hints_revealed", 0),
         "format": cur.get("format"), "skills": cur.get("skills", []), "skills_missed": missed,
         "notes": extra.get("notes", ""), "pool_id": cur.get("pool_id"), "extra": bool(cur.get("extra")),
     }
+    if cur.get("archive_key"):
+        entry["archive_key"] = name
     roll.log_entry(json.dumps(entry, ensure_ascii=False))
     ARCHIVE.mkdir(parents=True, exist_ok=True)
-    name = cur["date"] + ("-extra" if cur.get("extra") else "")
     archive_doc = {**cur, "status": "submitted", "user_answer": extra.get("answer", ""),
                    "grading": extra.get("grading", ""), "result": extra["result"],
                    "skills_missed": missed, "notes": entry["notes"]}

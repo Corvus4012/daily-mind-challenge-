@@ -57,6 +57,10 @@
 
   let filter = {domainId: null, skill: null, result: "all", query: ""};
 
+  function entryKey(h) {
+    return h.archive_key || (h.date + (h.extra ? "-extra" : ""));
+  }
+
   function computeSkillStatus(hist, dueList) {
     const dueSet = new Set(dueList);
     const stats = {};
@@ -64,6 +68,8 @@
       stats[id] = {seen: 0, ok: 0, missed: 0, lastDate: null, lastMissed: false, status: "unseen"};
     }
     for (const h of hist) {
+      // Skipped challenges must never count as practicing or mastering skills.
+      if (h.result === "skipped") continue;
       const missedSet = new Set(h.skills_missed || []);
       for (const s of h.skills || []) {
         if (!stats[s]) stats[s] = {seen: 0, ok: 0, missed: 0, lastDate: null, lastMissed: false, status: "unseen"};
@@ -89,13 +95,13 @@
 
   function render(container, ctx, callbacks) {
     const {hist, due, baseLevel, lessonsMd, domains, resultLabel, vnDate, esc, md} = ctx;
+    const completed = hist.filter((h) => h.result !== "skipped");
     const graded = hist.filter((h) => ["correct", "partial", "incorrect"].includes(h.result));
     const correctCount = graded.filter((h) => h.result === "correct").length;
     const skillStats = computeSkillStatus(hist, due);
     const masteredCount = Object.values(skillStats).filter((s) => s.status === "mastered").length;
     const totalSkills = Object.keys(SKILL_LABEL).length;
 
-    // Domain counts
     const byDomain = {};
     for (const id of Object.keys(domains)) byDomain[id] = {correct: 0, partial: 0, incorrect: 0, total: 0};
     for (const h of graded) {
@@ -105,29 +111,14 @@
     }
     const maxDomainTotal = Math.max(1, ...Object.values(byDomain).map((d) => d.total));
 
-    // Extract learner profile from lessons.md
     const profileRaw = (lessonsMd || "").split("## Hồ sơ người học")[1]?.split("## Ghi chú hệ thống")[0]?.trim() || "";
-
-    // Filter history list (newest first)
-    const filtered = [...hist].reverse().filter((h) => {
-      if (filter.domainId && h.domain_id !== filter.domainId) return false;
-      if (filter.skill && !(h.skills || []).includes(filter.skill)) return false;
-      if (filter.result !== "all" && h.result !== filter.result) return false;
-      if (filter.query) {
-        const q = filter.query.toLowerCase();
-        const hay = `${h.date} ${domains[h.domain_id] || ""} ${h.notes || ""} ${(h.skills || []).join(" ")}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
     const pillCls = (r) => r === "correct" ? "pill-ok" : r === "partial" ? "pill-warn" : r === "incorrect" ? "pill-bad" : "pill-muted";
 
     container.innerHTML = `
       <div class="stats-strip">
         <div class="stat-tile">
-          <div class="stat-value">${hist.length}</div>
-          <div class="stat-label">Bài luyện đã hoàn thành</div>
+          <div class="stat-value">${completed.length}</div>
+          <div class="stat-label">Bài luyện đã hoàn thành${hist.length > completed.length ? ` (+${hist.length - completed.length} bỏ qua)` : ""}</div>
         </div>
         <div class="stat-tile">
           <div class="stat-value">Level ${baseLevel}</div>
@@ -165,8 +156,7 @@
             <div class="skill-grid">
               ${cl.skills.map(([id, label]) => {
                 const st = skillStats[id] || {status: "unseen", seen: 0};
-                const active = filter.skill === id ? "active" : "";
-                return `<button type="button" class="skill-chip status-${st.status} ${active}" data-skill="${id}" title="${esc(label)} · ${st.seen} bài">
+                return `<button type="button" class="skill-chip status-${st.status} ${filter.skill === id ? "active" : ""}" data-skill="${id}" title="${esc(label)} · ${st.seen} bài">
                   <span class="skill-dot dot-${st.status}"></span>
                   <span>${esc(label)}</span>
                   ${st.seen ? `<span class="muted small">${st.seen}</span>` : ""}
@@ -219,7 +209,7 @@
       <div class="card" id="notebook-card">
         <div class="section-head">
           <h2>Sổ Bài học sống &amp; Kho lưu trữ</h2>
-          <span class="pill pill-muted">${filtered.length} / ${hist.length} bài</span>
+          <span class="pill pill-muted" id="nb-count"></span>
         </div>
 
         <div class="filter-bar">
@@ -229,82 +219,126 @@
             <option value="correct" ${filter.result === "correct" ? "selected" : ""}>Đạt</option>
             <option value="partial" ${filter.result === "partial" ? "selected" : ""}>Đúng một phần</option>
             <option value="incorrect" ${filter.result === "incorrect" ? "selected" : ""}>Chưa đạt</option>
+            <option value="explore" ${filter.result === "explore" ? "selected" : ""}>Explore</option>
+            <option value="skipped" ${filter.result === "skipped" ? "selected" : ""}>Bỏ qua</option>
           </select>
-          ${(filter.domainId || filter.skill || filter.result !== "all" || filter.query)
-            ? `<button type="button" class="ghost sm" id="nb-clear">Xoá bộ lọc</button>` : ""}
+          <button type="button" class="ghost sm" id="nb-clear" hidden>Xoá bộ lọc</button>
         </div>
 
-        ${(filter.domainId || filter.skill) ? `
-          <div class="row" style="margin-top:0;margin-bottom:12px">
-            ${filter.domainId ? `<span class="pill pill-accent">Lĩnh vực: ${esc(domains[filter.domainId])}</span>` : ""}
-            ${filter.skill ? `<span class="pill pill-warm">Kỹ năng: ${esc(SKILL_LABEL[filter.skill] || filter.skill)}</span>` : ""}
-          </div>` : ""}
-
-        <div id="nb-list">
-          ${filtered.length ? filtered.map((h) => {
-            const key = h.date + (h.extra ? "-extra" : "");
-            const skillsHtml = (h.skills || []).map((s) => {
-              const isMissed = (h.skills_missed || []).includes(s);
-              return `<span class="pill ${isMissed ? "pill-warm" : "pill-muted"}">${esc(SKILL_LABEL[s] || s)}${isMissed ? " · ôn" : ""}</span>`;
-            }).join("");
-            return `
-              <article class="archive-item" data-archive="${esc(key)}">
-                <div class="archive-item-head">
-                  <div class="meta-pills">
-                    <strong>${vnDate(h.date)}${h.extra ? " (thêm)" : ""}</strong>
-                    <span class="pill ${pillCls(h.result)}">${esc(resultLabel[h.result] || h.result)}</span>
-                    <span class="pill pill-muted">${esc(domains[h.domain_id] || "")}</span>
-                    <span class="pill pill-muted">L${h.level}</span>
-                    ${h.hints_used ? `<span class="muted small">${h.hints_used} gợi ý</span>` : ""}
-                  </div>
-                  <span class="small" style="color:var(--accent)">Xem chi tiết →</span>
-                </div>
-                ${h.notes ? `<p class="archive-note">${esc(h.notes)}</p>` : ""}
-                <div class="meta-pills">${skillsHtml}</div>
-              </article>
-            `;
-          }).join("") : `<p class="muted">Không có bài nào khớp bộ lọc hiện tại.</p>`}
-        </div>
+        <div id="nb-active-filters" class="row" style="margin-top:0;margin-bottom:12px" hidden></div>
+        <div id="nb-list"></div>
       </div>
     `;
 
-    // Wire interactions
+    // Surgical update of ONLY the notebook list & active chip states — keeps #nb-search focused & preserves Vietnamese IME!
+    function updateNotebook() {
+      const filtered = [...hist].reverse().filter((h) => {
+        if (filter.domainId && h.domain_id !== filter.domainId) return false;
+        if (filter.skill && !(h.skills || []).includes(filter.skill)) return false;
+        if (filter.result !== "all" && h.result !== filter.result) return false;
+        if (filter.query) {
+          const q = filter.query.toLowerCase();
+          const skillLabels = (h.skills || []).map((s) => SKILL_LABEL[s] || s).join(" ");
+          const hay = `${h.date} ${vnDate(h.date)} ${domains[h.domain_id] || ""} ${h.notes || ""} ${(h.skills || []).join(" ")} ${skillLabels}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      container.querySelectorAll("[data-skill]").forEach((el) => {
+        el.classList.toggle("active", filter.skill === el.dataset.skill);
+      });
+      container.querySelectorAll("[data-domain]").forEach((el) => {
+        el.classList.toggle("active", filter.domainId === Number(el.dataset.domain));
+      });
+
+      const countEl = container.querySelector("#nb-count");
+      if (countEl) countEl.textContent = `${filtered.length} / ${hist.length} bài`;
+
+      const hasFilter = Boolean(filter.domainId || filter.skill || filter.result !== "all" || filter.query);
+      const clrBtn = container.querySelector("#nb-clear");
+      if (clrBtn) clrBtn.hidden = !hasFilter;
+
+      const pillsWrap = container.querySelector("#nb-active-filters");
+      if (pillsWrap) {
+        if (filter.domainId || filter.skill) {
+          pillsWrap.hidden = false;
+          pillsWrap.innerHTML =
+            (filter.domainId ? `<span class="pill pill-accent">Lĩnh vực: ${esc(domains[filter.domainId])}</span>` : "") +
+            (filter.skill ? `<span class="pill pill-warm">Kỹ năng: ${esc(SKILL_LABEL[filter.skill] || filter.skill)}</span>` : "");
+        } else {
+          pillsWrap.hidden = true;
+          pillsWrap.innerHTML = "";
+        }
+      }
+
+      const listEl = container.querySelector("#nb-list");
+      if (!listEl) return;
+      listEl.innerHTML = filtered.length ? filtered.map((h, idx) => {
+        const key = entryKey(h);
+        const skillsHtml = (h.skills || []).map((s) => {
+          const isMissed = (h.skills_missed || []).includes(s);
+          return `<span class="pill ${isMissed ? "pill-warm" : "pill-muted"}">${esc(SKILL_LABEL[s] || s)}${isMissed ? " · ôn" : ""}</span>`;
+        }).join("");
+        return `
+          <article class="archive-item" data-archive="${esc(key)}" data-pool="${esc(h.pool_id || "")}" data-idx="${idx}">
+            <div class="archive-item-head">
+              <div class="meta-pills">
+                <strong>${vnDate(h.date)}${h.extra ? " (thêm)" : ""}</strong>
+                <span class="pill ${pillCls(h.result)}">${esc(resultLabel[h.result] || h.result)}</span>
+                <span class="pill pill-muted">${esc(domains[h.domain_id] || "")}</span>
+                <span class="pill pill-muted">L${h.level}</span>
+                ${h.hints_used ? `<span class="muted small">${h.hints_used} gợi ý</span>` : ""}
+              </div>
+              <span class="small" style="color:var(--accent)">Xem chi tiết →</span>
+            </div>
+            ${h.notes ? `<p class="archive-note">${esc(h.notes)}</p>` : ""}
+            <div class="meta-pills">${skillsHtml}</div>
+          </article>
+        `;
+      }).join("") : `<p class="muted">Không có bài nào khớp bộ lọc hiện tại.</p>`;
+
+      listEl.querySelectorAll("[data-archive]").forEach((el) => {
+        el.onclick = () => {
+          const idx = Number(el.dataset.idx);
+          const entry = filtered[idx];
+          if (entry) callbacks.openArchive(entry);
+        };
+      });
+    }
+
+    // Wire static controls once (no full DOM teardown on search!)
     container.querySelectorAll("[data-skill]").forEach((el) => {
       el.onclick = () => {
         const s = el.dataset.skill;
         filter.skill = filter.skill === s ? null : s;
-        render(container, ctx, callbacks);
+        updateNotebook();
       };
     });
     container.querySelectorAll("[data-domain]").forEach((el) => {
       el.onclick = () => {
         const d = Number(el.dataset.domain);
         filter.domainId = filter.domainId === d ? null : d;
-        render(container, ctx, callbacks);
+        updateNotebook();
       };
     });
-    const searchEl = container.querySelector("#nb-search");
-    searchEl.oninput = (e) => {
+    container.querySelector("#nb-search").oninput = (e) => {
       filter.query = e.target.value;
-      render(container, ctx, callbacks);
-      const next = container.querySelector("#nb-search");
-      if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+      updateNotebook();
     };
     container.querySelector("#nb-result").onchange = (e) => {
       filter.result = e.target.value;
-      render(container, ctx, callbacks);
+      updateNotebook();
     };
-    const clr = container.querySelector("#nb-clear");
-    if (clr) clr.onclick = () => { filter = {domainId: null, skill: null, result: "all", query: ""}; render(container, ctx, callbacks); };
+    container.querySelector("#nb-clear").onclick = () => {
+      filter = {domainId: null, skill: null, result: "all", query: ""};
+      container.querySelector("#nb-search").value = "";
+      container.querySelector("#nb-result").value = "all";
+      updateNotebook();
+    };
 
-    container.querySelectorAll("[data-archive]").forEach((el) => {
-      el.onclick = () => {
-        const key = el.dataset.archive;
-        const entry = hist.find((h) => (h.date + (h.extra ? "-extra" : "")) === key);
-        if (entry) callbacks.openArchive(entry);
-      };
-    });
+    updateNotebook();
   }
 
-  window.DMCJourney = {SKILL_LABEL, SKILL_CLUSTERS, render};
+  window.DMCJourney = {SKILL_LABEL, SKILL_CLUSTERS, computeSkillStatus, entryKey, render};
 })();

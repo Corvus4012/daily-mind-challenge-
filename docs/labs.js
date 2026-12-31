@@ -142,14 +142,20 @@
     bind("#br-sensB", "sensB");
     bind("#br-fprB", "fprB");
 
-    const setPreset = (prev, sensA, fprA) => {
+    const setPreset = (prev, sensA, fprA, resetB = false) => {
       st.prev = prev; st.sensA = sensA; st.fprA = fprA;
       stage.querySelector("#br-prev").value = prev;
       stage.querySelector("#br-sensA").value = sensA;
       stage.querySelector("#br-fprA").value = fprA;
+      if (resetB) {
+        st.useB = true; st.sensB = 80; st.fprB = 2;
+        stage.querySelector("#br-useB").checked = true;
+        stage.querySelector("#br-sensB").value = 80;
+        stage.querySelector("#br-fprB").value = 2;
+      }
       update();
     };
-    stage.querySelector("#br-preset-1").onclick = () => setPreset(1.0, 90, 5);
+    stage.querySelector("#br-preset-1").onclick = () => setPreset(1.0, 90, 5, true);
     stage.querySelector("#br-preset-rare").onclick = () => setPreset(0.2, 95, 5);
     stage.querySelector("#br-preset-high").onclick = () => setPreset(15, 90, 5);
 
@@ -160,6 +166,8 @@
       stage.querySelector("#br-sensB-v").textContent = `${st.sensB}%`;
       stage.querySelector("#br-fprB-v").textContent = `${fmt(st.fprB, 1)}%`;
       stage.querySelector("#br-b-controls").style.opacity = st.useB ? "1" : "0.4";
+      stage.querySelector("#br-sensB").disabled = !st.useB;
+      stage.querySelector("#br-fprB").disabled = !st.useB;
 
       const sick = st.pop * (st.prev / 100);
       const healthy = st.pop - sick;
@@ -178,6 +186,7 @@
       const avoidedFP = fpA - fpB;
       const extraFN = fnB;
       const tradeoff = extraFN > 0 ? avoidedFP / extraFN : Infinity;
+      const tradeoffText = Number.isFinite(tradeoff) ? `${fmt(tradeoff, 1)}` : "∞";
 
       // Waffle grid of 200 cells showing composition of Positive group (A+ or A+&B+)
       const ratio = (st.useB ? ppvB : ppvA) / 100;
@@ -212,7 +221,7 @@
         </div>
         ${st.useB ? `
         <div class="callout callout-warm">
-          <strong>Phép đánh đổi trực tiếp (P1 → P2):</strong> Thêm tầng B giúp tránh <strong>${fmt(avoidedFP)}</strong> ca điều trị nhầm, nhưng làm tăng thêm <strong>${fmt(extraFN)}</strong> ca bệnh bị bỏ sót (tỉ lệ đổi ≈ <strong>${fmt(tradeoff, 1)} : 1</strong>). Chỉ khi hại của 1 ca bỏ sót nặng hơn ~<strong>${fmt(tradeoff, 1)} lần</strong> hại của 1 ca điều trị nhầm thì P1 mới hợp lý hơn P2.
+          <strong>Phép đánh đổi trực tiếp (P1 → P2):</strong> Thêm tầng B giúp tránh <strong>${fmt(avoidedFP)}</strong> ca điều trị nhầm, nhưng làm tăng thêm <strong>${fmt(extraFN)}</strong> ca bệnh bị bỏ sót (tỉ lệ đổi ≈ <strong>${tradeoffText} : 1</strong>). Chỉ khi hại của 1 ca bỏ sót nặng hơn ~<strong>${tradeoffText} lần</strong> hại của 1 ca điều trị nhầm thì P1 mới hợp lý hơn P2.
         </div>` : `
         <div class="callout callout-accent">
           <strong>Cơ chế:</strong> Trong <strong>${fmt(st.pop)}</strong> người có ${fmt(sick)} người bệnh và ${fmt(healthy)} người khoẻ. Khi tỉ lệ nền thấp, nhóm người khoẻ lớn áp đảo nên dù tỉ lệ báo nhầm nhỏ (${fmt(st.fprA, 1)}%), số ca nhầm vẫn là <strong>${fmt(fpA)}</strong> người.

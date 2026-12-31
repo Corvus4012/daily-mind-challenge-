@@ -36,24 +36,59 @@ applyTheme(cfg.theme);
 
 // ---------- small helpers ----------
 const $ = (s) => document.querySelector(s);
-const md = (t) => DOMPurify.sanitize(marked.parse(t || ""));
+function normMd(t) {
+  return String(t ?? "").replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n");
+}
+const md = (t) => DOMPurify.sanitize(marked.parse(normMd(t)));
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 function toast(msg, ms = 3800) {
   const t = $("#toast");
+  if (!t) return;
   t.textContent = msg;
   t.hidden = false;
   clearTimeout(t._h);
   t._h = setTimeout(() => (t.hidden = true), ms);
 }
 function today() { return new Intl.DateTimeFormat("en-CA", {timeZone: TZ}).format(new Date()); }
-function vnDate(iso) { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; }
-function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
-const b64enc = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
-const b64dec = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+function vnDate(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return String(iso || "");
+  const [y, m, d] = String(iso).split("-");
+  return `${d}/${m}/${y}`;
+}
+function daysBetween(a, b) {
+  const ta = Date.parse(a), tb = Date.parse(b);
+  if (Number.isNaN(ta) || Number.isNaN(tb)) return 0;
+  return Math.round((tb - ta) / 86400000);
+}
+function b64enc(s) {
+  const bytes = new TextEncoder().encode(String(s ?? ""));
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+function b64dec(s) {
+  const clean = String(s ?? "").replace(/\s/g, "");
+  if (!clean) return "";
+  try {
+    return new TextDecoder().decode(Uint8Array.from(atob(clean), (c) => c.charCodeAt(0)));
+  } catch {
+    return "";
+  }
+}
 const countWords = (s) => (s || "").trim().split(/\s+/).filter(Boolean).length;
 const isLocalPreview = () => ["localhost", "127.0.0.1"].includes(location.hostname) && !cfg.gh;
 const skillName = (id) => (window.DMCJourney?.SKILL_LABEL?.[id]) || id;
 const resultPillCls = (r) => r === "correct" ? "pill-ok" : r === "partial" ? "pill-warn" : r === "incorrect" ? "pill-bad" : "pill-muted";
+function archiveKeyOf(item) {
+  if (!item) return "";
+  if (item.archive_key) return item.archive_key;
+  if (!item.extra) return item.date || "";
+  const idx = item.extra_index || 1;
+  return idx <= 1 ? `${item.date}-extra` : `${item.date}-extra-${idx}`;
+}
 
 // Seeded RNG so re-opening the page on the same day gives the same roll.
 function rngFrom(seed) {
@@ -86,6 +121,7 @@ async function readText(path) {
   }
   try {
     const f = await gh(`/contents/${path}?ref=${BRANCH}`);
+    if (typeof f?.content !== "string") return null;
     return b64dec(f.content);
   } catch (e) {
     if (String(e.message).includes("404")) return null;
@@ -169,13 +205,14 @@ function roll(t, hist, rng) {
 function dueSkills(hist, onDate) {
   const due = new Map();
   hist.forEach((h, i) => {
+    if (h.result === "skipped") return;
     for (const s of h.skills_missed || []) {
-      const laterOk = hist.slice(i + 1).some((g) => (g.skills || []).includes(s) && !(g.skills_missed || []).includes(s));
+      const laterOk = hist.slice(i + 1).some((g) => g.result !== "skipped" && (g.skills || []).includes(s) && !(g.skills_missed || []).includes(s));
       if (!laterOk && daysBetween(h.date, onDate) >= REVIEW_DUE_AFTER_DAYS) { if (!due.has(s)) due.set(s, h.date); }
       else if (laterOk) due.delete(s);
     }
   });
-  return [...due.keys()];
+  return [...due.entries()].sort((a, b) => a[1].localeCompare(b[1])).map(([k]) => k);
 }
 
 async function loadPool() {
@@ -191,7 +228,9 @@ const S = {
   lessonsMd: "",
   archiveCache: new Map(),
   debriefThreads: new Map(), // archiveKey -> [{role: "user"|"model", text}]
+  debriefRefreshers: new Map(), // archiveKey -> Set<fn>
   activeTab: "today",
+  modalReqId: 0,
 };
 
 // Calm optional stopwatch timer
@@ -231,6 +270,7 @@ const timer = {
 async function refresh() {
   $("#status").textContent = "Đang tải dữ liệu…";
   $("#mode-badge").hidden = !!cfg.gh;
+  S.archiveCache.clear();
   const [hist, cur, pool, lessonsMd] = await Promise.all([
     loadHistory().catch(() => []),
     readJSON("state/current.json").catch(() => null),
@@ -239,7 +279,7 @@ async function refresh() {
   ]);
   S.hist = hist;
   S.cur = cur;
-  S.poolCount = pool.filter((e) => e.name.endsWith(".json")).length;
+  S.poolCount = Array.isArray(pool) ? pool.filter((e) => e.name?.endsWith(".json")).length : 0;
   S.lessonsMd = lessonsMd || "";
 
   const base = currentLevel(hist);
@@ -278,10 +318,10 @@ function puzzleCardHtml(c, {showTimer = false} = {}) {
 function memoryLinksHtml(c) {
   const skills = c.skills || [];
   if (!skills.length) return "";
-  const curKey = c.date + (c.extra ? "-extra" : "");
+  const curKey = archiveKeyOf(c);
   const related = S.hist.filter((h) => {
-    const k = h.date + (h.extra ? "-extra" : "");
-    return k !== curKey && (h.skills || []).some((s) => skills.includes(s));
+    const k = archiveKeyOf(h);
+    return k !== curKey && h.result !== "skipped" && (h.skills || []).some((s) => skills.includes(s));
   }).slice(-6);
   if (!related.length) return "";
 
@@ -293,7 +333,7 @@ function memoryLinksHtml(c) {
       </div>
       <div class="memory-chain">
         ${related.map((h) => {
-          const k = h.date + (h.extra ? "-extra" : "");
+          const k = archiveKeyOf(h);
           const shared = (h.skills || []).filter((s) => skills.includes(s)).map(skillName).join(", ");
           return `<button type="button" class="memory-item" data-open-archive="${esc(k)}">
             <span>${vnDate(h.date)}</span>
@@ -322,8 +362,8 @@ function renderToday() {
   const due = dueSkills(S.hist, t);
 
   if (!c || (c.status === "submitted" && c.date !== t)) {
-    const last = S.hist[S.hist.length - 1];
-    const lastKey = last ? last.date + (last.extra ? "-extra" : "") : null;
+    const last = [...S.hist].reverse().find((h) => h.result !== "skipped") || S.hist[S.hist.length - 1];
+    const lastKey = last ? archiveKeyOf(last) : null;
     el.innerHTML = `
       <div class="card">
         <div class="section-head">
@@ -421,7 +461,7 @@ function renderToday() {
   }
 
   // Submitted today
-  const archiveKey = c.date + (c.extra ? "-extra" : "");
+  const archiveKey = archiveKeyOf(c);
   el.innerHTML = `${puzzleCardHtml(c)}
     <div id="fb">${c._feedback_html || `<div class="card muted">Đang tải nhận xét…</div>`}</div>
     <div id="today-gem-bridge"></div>
@@ -472,7 +512,7 @@ function wirePostSubmitLinks(root) {
   root.querySelectorAll("[data-open-archive]").forEach((btn) => {
     btn.onclick = () => {
       const k = btn.dataset.openArchive;
-      const entry = S.hist.find((h) => (h.date + (h.extra ? "-extra" : "")) === k);
+      const entry = S.hist.find((h) => archiveKeyOf(h) === k);
       if (entry) openArchiveModal(entry);
     };
   });
@@ -483,17 +523,26 @@ function wirePostSubmitLinks(root) {
   });
 }
 
+let busyCount = 0;
 async function run(fn) {
+  busyCount += 1;
   document.querySelectorAll("button").forEach((b) => (b.disabled = true));
   try { await fn(); } catch (e) { console.error(e); toast(e.message || String(e), 7000); }
-  finally { document.querySelectorAll("button").forEach((b) => (b.disabled = false)); }
+  finally {
+    busyCount = Math.max(0, busyCount - 1);
+    if (busyCount === 0) {
+      document.querySelectorAll("button").forEach((b) => (b.disabled = false));
+    }
+  }
 }
 
 // ---------- Core Actions ----------
 async function pick(extra) {
   const t = today();
   const hist = await loadHistory();
-  const r = roll(t, hist, rngFrom(t + (extra ? "-extra" : "")));
+  const extraIndex = extra ? hist.filter((h) => h.date === t && h.extra).length + 1 : 0;
+  const seedSuffix = !extra ? "" : (extraIndex === 1 ? "-extra" : `-extra-${extraIndex}`);
+  const r = roll(t, hist, rngFrom(t + seedSuffix));
   const due = new Set(dueSkills(hist, t));
   const rank = Object.fromEntries(r.eligible_domain_ids.map((d, i) => [d, i]));
   let pool = await loadPool();
@@ -510,8 +559,12 @@ async function pick(extra) {
     format: best.format, skills: best.skills, challenge_md: best.challenge_md, hints: best.hints, hints_revealed: 0,
     answer_key_b64: best.answer_b64, rubric_b64: best.rubric_b64, review: best.review, status: "open", extra,
   };
+  if (extraIndex > 1) {
+    cur.extra_index = extraIndex;
+    cur.archive_key = `${t}-extra-${extraIndex}`;
+  }
   timer.reset();
-  await commit(`Serve challenge ${t}${extra ? " (extra)" : ""}`, [
+  await commit(`Serve challenge ${t}${extra ? (extraIndex > 1 ? ` (extra #${extraIndex})` : " (extra)") : ""}`, [
     {path: "state/current.json", content: jsonFile(cur)}, {path: best._path, content: null},
   ]);
   await refresh();
@@ -519,7 +572,7 @@ async function pick(extra) {
 
 async function hint() {
   const cur = await readJSON("state/current.json");
-  if (cur.status !== "open" || cur.hints_revealed >= cur.hints.length) return refresh();
+  if (!cur || cur.status !== "open" || cur.hints_revealed >= (cur.hints?.length || 0)) return refresh();
   cur.hints_revealed += 1;
   await commit(`Hint ${cur.hints_revealed} for ${cur.date}`, [{path: "state/current.json", content: jsonFile(cur)}]);
   await refresh();
@@ -527,26 +580,31 @@ async function hint() {
 
 async function skip() {
   const cur = await readJSON("state/current.json");
+  if (!cur || cur.status !== "open") return refresh();
   timer.reset();
   await closeChallenge(cur, {result: "skipped", skills_missed: [], notes: "Bỏ qua trên web."}, null);
   await refresh();
 }
 
 function historyEntry(cur, g) {
-  return {
+  const entry = {
     date: cur.date, domain_id: cur.domain_id, tag: cur.tag, level: cur.level, base_level: cur.base_level,
     result: g.result, hints_used: cur.hints_revealed || 0, format: cur.format, skills: cur.skills || [],
     skills_missed: g.skills_missed, notes: g.notes || "", pool_id: cur.pool_id, extra: !!cur.extra, domain: DOMAINS[cur.domain_id],
   };
+  if (cur.archive_key) entry.archive_key = cur.archive_key;
+  return entry;
 }
 
-async function closeChallenge(cur, g, archiveExtra) {
+async function closeChallenge(cur, g, archiveExtra, extraCommitChanges = []) {
   const histText = (await readText("state/history.jsonl")) || "";
   const entry = historyEntry(cur, g);
-  const name = cur.date + (cur.extra ? "-extra" : "");
+  const name = archiveKeyOf(cur);
+  const prefix = histText.trimEnd() ? histText.trimEnd() + "\n" : "";
   const changes = [
-    {path: "state/history.jsonl", content: histText.replace(/\n*$/, "\n") + JSON.stringify(entry) + "\n"},
+    {path: "state/history.jsonl", content: prefix + JSON.stringify(entry) + "\n"},
     {path: "state/current.json", content: jsonFile({...cur, status: "submitted"})},
+    ...extraCommitChanges,
   ];
   if (archiveExtra) {
     const doc = {...cur, status: "submitted", ...archiveExtra, result: g.result, skills_missed: g.skills_missed, notes: entry.notes};
@@ -557,6 +615,12 @@ async function closeChallenge(cur, g, archiveExtra) {
 }
 
 // ---------- Gemini API ----------
+function stripJsonFence(text) {
+  const t = String(text || "").trim();
+  const m = t.match(/^```(?:json)?\s*([\s\S]*?)```$/i);
+  return m ? m[1].trim() : t;
+}
+
 async function gemini(system, contentsOrText, schema = null) {
   if (!cfg.gemini) throw new Error("Chưa nhập Gemini API key (tab Cài đặt).");
   const contents = typeof contentsOrText === "string"
@@ -579,8 +643,22 @@ async function gemini(system, contentsOrText, schema = null) {
       throw lastErr;
     }
     const d = await r.json();
-    const text = d.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-    return {data: schema ? JSON.parse(text) : text, model};
+    const cand = d.candidates?.[0];
+    const text = cand?.content?.parts?.map((p) => p.text || "").join("") || "";
+    if (!text.trim()) {
+      const reason = cand?.finishReason || d.promptFeedback?.blockReason || "EMPTY";
+      lastErr = new Error(`Gemini ${model} trả về rỗng (${reason}).`);
+      toast(`${model} trả về rỗng, thử model tiếp theo…`);
+      continue;
+    }
+    if (!schema) return {data: text, model};
+    try {
+      return {data: JSON.parse(stripJsonFence(text)), model};
+    } catch (parseErr) {
+      lastErr = new Error(`Gemini ${model} trả về JSON không hợp lệ.`);
+      toast(`${model} lỗi định dạng JSON, thử model tiếp theo…`);
+      continue;
+    }
   }
   throw lastErr || new Error("Chưa cấu hình Gemini model.");
 }
@@ -641,7 +719,7 @@ async function submit() {
   const doubt = ($("#doubt-text")?.value || "").trim();
   const doubtToInbox = !!$("#doubt-to-inbox")?.checked;
   const cur = await readJSON("state/current.json");
-  if (cur.status !== "open") return refresh();
+  if (!cur || cur.status !== "open") return refresh();
   if (timer.running) timer.toggle();
 
   toast("Đang chấm bài…", 20000);
@@ -656,14 +734,9 @@ async function submit() {
   ].filter(Boolean).join("\n\n"), GRADE_SCHEMA);
 
   g.skills_missed = (g.skills_missed || []).filter((s) => (cur.skills || []).includes(s));
-  if (cur.tag !== "explore" && g.questions?.length) {
-    const v = g.questions.map((q) => q.verdict);
-    const dat = v.filter((x) => x === "đạt").length;
-    const mot = v.filter((x) => x === "một phần").length;
-    g.result = dat === v.length || (dat === v.length - 1 && mot === 1) ? "correct" : dat > 0 ? "partial" : "incorrect";
-  }
+  g.result = aggregateFromQuestions(g.questions, g.result, cur.tag);
 
-  const grading = g.questions.map((q) => `${q.label}: ${q.verdict} — ${q.comment}`).join("\n");
+  const grading = (g.questions || []).map((q) => `${q.label}: ${q.verdict} — ${q.comment}`).join("\n");
   const archiveExtra = {
     user_answer: answer,
     grading,
@@ -672,26 +745,39 @@ async function submit() {
     elapsed_seconds: timer.sec || undefined,
     wording_doubt: doubt || undefined,
   };
-  await closeChallenge(cur, g, archiveExtra);
+
+  // Bundle optional inbox doubt into the same atomic commit so partial failures cannot occur.
+  const extraChanges = [];
   if (doubt && doubtToInbox) {
-    await appendInbox(`**[Nghi ngờ câu chữ — đề ${cur.date}]** ${doubt}`);
+    const inboxCur = (await readText("state/inbox.md")) || "# Hộp thư /discuss\n\nGóp ý từ web; lần chạy hằng tuần trả lời ngay dưới mỗi mục.\n";
+    extraChanges.push({
+      path: "state/inbox.md",
+      content: inboxCur.replace(/\n*$/, "\n") + `\n## ${today()}\n**[Nghi ngờ câu chữ — đề ${cur.date}]** ${doubt}\n`,
+    });
   }
+
+  await closeChallenge(cur, g, archiveExtra, extraChanges);
   localStorage.removeItem(`dmc.draft.${cur.pool_id}`);
   localStorage.removeItem(`dmc.doubt.${cur.pool_id}`);
   timer.reset();
   await refresh();
-  S.cur._feedback_html = feedbackHtml({...g, model}, cur, archiveExtra);
-  renderToday();
+  if (S.cur) {
+    S.cur._feedback_html = feedbackHtml({...g, model}, cur, archiveExtra);
+    renderToday();
+  }
   toast("Đã chấm và lưu bài vào Sổ bài học!");
 }
 
 function feedbackHtml(g, cur, arch = null) {
-  const pill = (v) => v === "đạt" ? "pill-ok" : v === "một phần" ? "pill-warn" : "pill-bad";
+  const pill = (v) => {
+    const nv = String(v || "").trim().toLowerCase();
+    return nv === "đạt" ? "pill-ok" : nv === "một phần" ? "pill-warn" : "pill-bad";
+  };
   const finalResult = arch?.regrade?.result || arch?.result || g.result;
   const qs = (g.questions || []).map((q) => `
     <div class="question-fb">
       <div class="row-between" style="margin-bottom:6px">
-        <strong style="font-size:0.98rem">Câu ${esc(q.label.replace(/^Câu\s*/i, ""))}</strong>
+        <strong style="font-size:0.98rem">Câu ${esc(String(q.label || "").replace(/^Câu\s*/i, ""))}</strong>
         <span class="pill ${pill(q.verdict)}">${esc(q.verdict)}</span>
       </div>
       <div class="prose">${md(q.comment)}</div>
@@ -714,6 +800,7 @@ function feedbackHtml(g, cur, arch = null) {
 }
 
 async function loadArchiveEntry(key) {
+  if (!key) return null;
   if (S.archiveCache.has(key)) return S.archiveCache.get(key);
   const a = await readJSON(`state/archive/${key}.json`).catch(() => null);
   if (a) S.archiveCache.set(key, a);
@@ -751,12 +838,24 @@ const DEBRIEF_CHIPS = [
   {label: "Hỏi lại / tranh luận cách chấm", prompt: "Tôi muốn kiểm tra lại phần chấm bài: chỗ nào trong bài làm của tôi thật sự đáng trừ và chỗ nào có thể hiểu theo hướng khác?"},
 ];
 
+function notifyDebriefRefreshers(archiveKey) {
+  const set = S.debriefRefreshers.get(archiveKey);
+  if (!set) return;
+  for (const fn of [...set]) {
+    try { fn(); } catch { set.delete(fn); }
+  }
+}
+
 function mountDebriefWidget(container, archiveKey, arch) {
   if (!S.debriefThreads.has(archiveKey)) S.debriefThreads.set(archiveKey, []);
   const thread = S.debriefThreads.get(archiveKey);
-  const savedNotes = arch.debrief_notes || [];
 
   const renderDebrief = () => {
+    if (!container.isConnected) {
+      S.debriefRefreshers.get(archiveKey)?.delete(renderDebrief);
+      return;
+    }
+    const savedNotes = arch.debrief_notes || [];
     container.innerHTML = `
       <section class="card debrief-card">
         <div class="section-head">
@@ -826,6 +925,7 @@ function mountDebriefWidget(container, archiveKey, arch) {
         thread.push({role: "model", text: reply});
       } catch (e) {
         thread.pop();
+        renderDebrief();
         throw e;
       }
       renderDebrief();
@@ -853,11 +953,13 @@ function mountDebriefWidget(container, archiveKey, arch) {
         S.archiveCache.set(archiveKey, fresh);
         arch.debrief_notes = fresh.debrief_notes;
         toast("Đã lưu đúc kết vào Sổ bài học!");
-        renderDebrief();
+        notifyDebriefRefreshers(archiveKey);
       });
     });
   };
 
+  if (!S.debriefRefreshers.has(archiveKey)) S.debriefRefreshers.set(archiveKey, new Set());
+  S.debriefRefreshers.get(archiveKey).add(renderDebrief);
   renderDebrief();
 }
 
@@ -881,7 +983,8 @@ function renderJourney() {
 }
 
 async function openArchiveModal(entry) {
-  const key = entry.date + (entry.extra ? "-extra" : "");
+  const key = archiveKeyOf(entry);
+  const reqId = ++S.modalReqId;
   const modal = $("#archive-modal");
   const titleEl = $("#modal-title");
   const bodyEl = $("#modal-body");
@@ -890,6 +993,7 @@ async function openArchiveModal(entry) {
   modal.hidden = false;
 
   const arch = await loadArchiveEntry(key);
+  if (reqId !== S.modalReqId || modal.hidden) return;
   if (!arch) {
     bodyEl.innerHTML = `
       <div class="callout callout-warm">
@@ -906,59 +1010,63 @@ async function openArchiveModal(entry) {
     return;
   }
 
-  const ansKey = arch.answer_key_b64 ? b64dec(arch.answer_key_b64) : "";
-  const rubric = arch.rubric_b64 ? b64dec(arch.rubric_b64) : "";
-  const lab = window.DMCLabs?.labForSkills(arch.skills || []);
+  const renderModalContent = () => {
+    const ansKey = arch.answer_key_b64 ? b64dec(arch.answer_key_b64) : "";
+    const rubric = arch.rubric_b64 ? b64dec(arch.rubric_b64) : "";
+    const lab = window.DMCLabs?.labForSkills(arch.skills || []);
 
-  bodyEl.innerHTML = `
-    <div class="meta-pills" style="margin-bottom:12px">
-      <span class="pill ${resultPillCls(arch.result)}">${esc(RESULT_LABEL[arch.result] || arch.result)}</span>
-      <span class="pill pill-muted">${TAG_LABEL[arch.tag] || arch.tag}</span>
-      <span class="pill pill-muted">${arch.hints_revealed || 0} gợi ý</span>
-      ${(arch.skills || []).map((s) => `<span class="pill ${(arch.skills_missed || []).includes(s) ? "pill-warm" : "pill-muted"}">${esc(skillName(s))}</span>`).join("")}
-    </div>
+    bodyEl.innerHTML = `
+      <div class="meta-pills" style="margin-bottom:12px">
+        <span class="pill ${resultPillCls(arch.result)}">${esc(RESULT_LABEL[arch.result] || arch.result)}</span>
+        <span class="pill pill-muted">${TAG_LABEL[arch.tag] || arch.tag}</span>
+        <span class="pill pill-muted">${arch.hints_revealed || 0} gợi ý</span>
+        ${(arch.skills || []).map((s) => `<span class="pill ${(arch.skills_missed || []).includes(s) ? "pill-warm" : "pill-muted"}">${esc(skillName(s))}</span>`).join("")}
+      </div>
 
-    <div class="card-subtle prose">${md(arch.challenge_md)}</div>
+      <div class="card-subtle prose">${md(arch.challenge_md)}</div>
 
-    ${arch.user_answer ? `
-      <h3>Câu trả lời của bạn</h3>
-      <div class="card-subtle prose">${md(arch.user_answer)}</div>` : ""}
+      ${arch.user_answer ? `
+        <h3>Câu trả lời của bạn</h3>
+        <div class="card-subtle prose">${md(arch.user_answer)}</div>` : ""}
 
-    ${arch.wording_doubt ? `
-      <div class="callout callout-warm"><strong>Ghi chú nghi ngờ câu chữ:</strong> ${esc(arch.wording_doubt)}</div>` : ""}
+      ${arch.wording_doubt ? `
+        <div class="callout callout-warm"><strong>Ghi chú nghi ngờ câu chữ:</strong> ${esc(arch.wording_doubt)}</div>` : ""}
 
-    <div style="margin-top:14px">
-      ${arch.feedback ? feedbackHtml(arch.feedback, arch, arch) : `<div class="card-subtle prose"><strong>Nhận xét:</strong>${md(arch.grading || "")}</div>`}
-    </div>
+      <div style="margin-top:14px">
+        ${arch.feedback ? feedbackHtml(arch.feedback, arch, arch) : `<div class="card-subtle prose"><strong>Nhận xét:</strong>${md(arch.grading || "")}</div>`}
+      </div>
 
-    ${lab ? `
-      <div class="callout callout-accent row-between" style="margin-bottom:14px">
-        <span><strong>Mô phỏng cơ chế bài này:</strong> ${esc(lab.title)}</span>
-        <button type="button" class="secondary sm" id="modal-open-lab">Mở mô phỏng →</button>
-      </div>` : ""}
+      ${lab ? `
+        <div class="callout callout-accent row-between" style="margin-bottom:14px">
+          <span><strong>Mô phỏng cơ chế bài này:</strong> ${esc(lab.title)}</span>
+          <button type="button" class="secondary sm" id="modal-open-lab">Mở mô phỏng →</button>
+        </div>` : ""}
 
-    ${ansKey ? `
-      <details class="doubt-box" style="margin-bottom:16px">
-        <summary>Xem đáp án chuẩn &amp; rubric chấm</summary>
-        <div class="prose" style="margin-top:8px">
-          <h4>Đáp án chuẩn</h4>
-          ${md(ansKey)}
-          ${rubric ? `<h4>Rubric</h4>${md(rubric)}` : ""}
-        </div>
-      </details>` : ""}
+      ${ansKey ? `
+        <details class="doubt-box" style="margin-bottom:16px">
+          <summary>Xem đáp án chuẩn &amp; rubric chấm</summary>
+          <div class="prose" style="margin-top:8px">
+            <h4>Đáp án chuẩn</h4>
+            ${md(ansKey)}
+            ${rubric ? `<h4>Rubric</h4>${md(rubric)}` : ""}
+          </div>
+        </details>` : ""}
 
-    <div id="modal-gem-bridge"></div>
-    <div id="modal-debrief"></div>
-  `;
+      <div id="modal-gem-bridge"></div>
+      <div id="modal-debrief"></div>
+    `;
 
-  if (lab) {
-    $("#modal-open-lab").onclick = () => {
-      modal.hidden = true;
-      showTab("labs", lab.id);
-    };
-  }
-  mountGemBridgeWidget($("#modal-gem-bridge"), key, arch);
-  mountDebriefWidget($("#modal-debrief"), key, arch);
+    if (lab) {
+      $("#modal-open-lab").onclick = () => {
+        modal.hidden = true;
+        showTab("labs", lab.id);
+      };
+    }
+    mountGemBridgeWidget($("#modal-gem-bridge"), key, arch, {onApplied: renderModalContent});
+    mountDebriefWidget($("#modal-debrief"), key, arch);
+  };
+
+  renderModalContent();
 }
 
 // ---------- Tier 2 Bridge: Gemini App Skill (SKILL.md) Handoff & Import ----------
@@ -972,13 +1080,13 @@ description: Giám khảo Lớp 2 và gia sư Socratic cho hệ thống Daily Mi
 Bạn là Giám khảo Lớp 2 và Gia sư Socratic trong kiến trúc 3 lớp của **Daily Mind Challenge**:
 - **Lớp 1 (Web App + Gemini API):** chấm nhanh tức thì, trả lời \`/ask\`, đối thoại nhanh.
 - **Lớp 2 (Bạn — Gemini Skill trên Gemini App):** thẩm định độc lập bài làm + phản biện kết quả chấm Lớp 1, đào sâu Socratic, bổ túc kiến thức nền khi người học cần, và xuất JSON chuẩn để dán ngược về Web App.
-- **Lớp 3 (Agent hằng tuần):** đọc cả Lớp 1 và Lớp 2 để tổng hợp hồ sơ người học và sinh đề tuần sau.
+- **Lớp 3 (Tổng hợp hằng tuần — Claude Opus 5.5 High):** đọc cả Lớp 1 và Lớp 2 để tổng hợp hồ sơ người học và sinh đề tuần sau.
 
 ## Nguyên tắc bắt buộc
 1. Viết tiếng Việt thẳng thắn, cụ thể, không phán xét. Không bao giờ dùng từ "quiz", "test", "exam"; không cho điểm kiểu 6/10.
 2. **Kỷ luật chấm độc lập:** luôn đối chiếu nguyên văn câu trả lời của người học với Đề, Đáp án chuẩn và Rubric. Chỉ ra rõ chỗ nào Lớp 1 chấm chuẩn, chỗ nào Lớp 1 bắt lỗi oan, bịa ý, bỏ sót hoặc gộp sai.
 3. **Đào sâu Socratic:** gợi 1–2 câu hỏi mở hoặc góc nhìn bổ túc nền tảng (nối với hồ sơ lỗi cũ của người học nếu có). Nếu người học thảo luận thêm, trả lời sâu rồi cập nhật lại khối JSON ở cuối khi cần.
-4. **Đầu ra dán ngược về Web App:** luôn kết thúc bằng đúng 1 khối \`\`\`json ... \`\`\` đúng schema nêu trong gói Handoff (chỉ chọn \`skills_missed\` trong danh sách kỹ năng của đề).
+4. **Đầu ra dán ngược về Web App:** luôn kết thúc bằng đúng 1 khối \`\`\`\` \`\`\`json ... \`\`\` \`\`\`\` đúng schema nêu trong gói Handoff (chỉ chọn \`skills_missed\` trong danh sách kỹ năng của đề).
 `;
 
 function buildSkillHandoffPrompt(archiveKey, arch) {
@@ -986,7 +1094,7 @@ function buildSkillHandoffPrompt(archiveKey, arch) {
   const rubric = arch.rubric_b64 ? b64dec(arch.rubric_b64) : "(không có)";
   const skills = (arch.skills || []).join(", ");
   const tier1Questions = arch.feedback?.questions?.length
-    ? arch.feedback.questions.map((q) => `- Câu ${q.label} [${q.verdict}]: ${q.comment}${q.explicit_version ? `\n  Đủ ý: ${q.explicit_version}` : ""}`).join("\n")
+    ? arch.feedback.questions.map((q) => `- Câu ${q.label} [${q.verdict}]: ${q.comment}${q.explicit_version ? `\n  Đủ ý: ${normMd(q.explicit_version)}` : ""}`).join("\n")
     : (arch.grading || "(chưa có chi tiết từng câu)");
   const thread = S.debriefThreads.get(archiveKey) || [];
   const threadText = thread.length
@@ -1051,26 +1159,41 @@ ${savedNotes ? `\n### Đúc kết đã lưu trước đó\n${savedNotes}` : ""}
 function parseSkillJson(raw) {
   const txt = (raw || "").trim();
   if (!txt) throw new Error("Hãy dán JSON kết quả từ Gemini Skill vào ô trước khi lưu.");
-  const fenced = txt.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  let jsonStr = fenced ? fenced[1].trim() : txt;
-  if (!jsonStr.startsWith("{")) {
-    const start = jsonStr.indexOf("{"), end = jsonStr.lastIndexOf("}");
-    if (start >= 0 && end > start) jsonStr = jsonStr.slice(start, end + 1);
+
+  // Scan ALL fenced blocks (last-to-first), prioritizing explicit ```json blocks, so earlier code/math blocks never break parsing.
+  const allFenced = [...txt.matchAll(/```(json)?\s*([\s\S]*?)```/gi)];
+  const jsonTagged = allFenced.filter((m) => m[1]).reverse();
+  const untagged = allFenced.filter((m) => !m[1]).reverse();
+  for (const m of [...jsonTagged, ...untagged]) {
+    try {
+      const obj = JSON.parse(m[2].trim());
+      if (obj && typeof obj === "object" && !Array.isArray(obj)) return obj;
+    } catch { /* try next block */ }
+  }
+
+  // Fallback: direct JSON or outermost {...}
+  let candidate = txt;
+  if (!candidate.startsWith("{")) {
+    const start = candidate.indexOf("{"), end = candidate.lastIndexOf("}");
+    if (start >= 0 && end > start) candidate = candidate.slice(start, end + 1);
   }
   let parsed;
-  try { parsed = JSON.parse(jsonStr); }
-  catch (e) { throw new Error("Không đọc được JSON. Hãy copy trọn khối ```json ... ``` mà Gemini Skill trả về."); }
-  if (!parsed || typeof parsed !== "object") throw new Error("JSON kết quả không hợp lệ.");
+  try { parsed = JSON.parse(candidate); }
+  catch { throw new Error("Không đọc được JSON. Hãy copy trọn khối ```json ... ``` mà Gemini Skill trả về."); }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("JSON kết quả không hợp lệ.");
   return parsed;
 }
 
 function aggregateFromQuestions(questions, fallbackResult, tag) {
-  if (tag === "explore" || !Array.isArray(questions) || !questions.length) return fallbackResult;
-  const v = questions.map((q) => q.verdict);
+  if (tag === "explore") return "explore";
+  const normFallback = String(fallbackResult || "").trim().toLowerCase();
+  const safeFallback = ["correct", "partial", "incorrect", "explore"].includes(normFallback) ? normFallback : "partial";
+  if (!Array.isArray(questions) || !questions.length) return safeFallback;
+  const v = questions.map((q) => String(q?.verdict || "").trim().toLowerCase());
   const dat = v.filter((x) => x === "đạt").length;
   const mot = v.filter((x) => x === "một phần").length;
-  if (dat === v.length || (dat === v.length - 1 && mot === 1)) return "correct";
-  if (dat > 0 || mot >= 2) return "partial";
+  if (dat === v.length || (v.length >= 3 && dat === v.length - 1 && mot === 1)) return "correct";
+  if (dat > 0 || mot >= 2 || (v.length === 1 && mot === 1)) return "partial";
   return "incorrect";
 }
 
@@ -1095,10 +1218,13 @@ function downloadTextFile(filename, text) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function mountGemBridgeWidget(container, archiveKey, arch) {
+function mountGemBridgeWidget(container, archiveKey, arch, opts = {}) {
   const renderBridge = () => {
     const gr = arch.skill_review || arch.gem_review;
-    const pill = (v) => v === "đạt" ? "pill-ok" : v === "một phần" ? "pill-warn" : "pill-bad";
+    const pill = (v) => {
+      const nv = String(v || "").trim().toLowerCase();
+      return nv === "đạt" ? "pill-ok" : nv === "một phần" ? "pill-warn" : "pill-bad";
+    };
     const handoffText = buildSkillHandoffPrompt(archiveKey, arch);
 
     container.innerHTML = `
@@ -1230,8 +1356,7 @@ function mountGemBridgeWidget(container, archiveKey, arch) {
         const lines = histText.split("\n").filter((l) => l.trim());
         const updated = lines.map((l) => {
           const obj = JSON.parse(l);
-          const k = obj.date + (obj.extra ? "-extra" : "");
-          if (k === archiveKey) {
+          if (archiveKeyOf(obj) === archiveKey) {
             obj.result = finalResult;
             obj.skills_missed = cleanedMissed;
             if (skillReview.notes_for_weekly) {
@@ -1248,8 +1373,13 @@ function mountGemBridgeWidget(container, archiveKey, arch) {
       S.archiveCache.set(archiveKey, fresh);
       Object.assign(arch, fresh);
       toast(applyOfficial ? "Đã lưu phản biện Lớp 2 và cập nhật lịch sử chính thức!" : "Đã lưu phản biện Lớp 2 cho phiên tổng hợp cuối tuần!");
-      renderBridge();
-      if (applyOfficial) await refresh();
+      notifyDebriefRefreshers(archiveKey);
+      if (applyOfficial) {
+        await refresh();
+        if (opts.onApplied) opts.onApplied();
+      } else {
+        renderBridge();
+      }
     });
   };
 
@@ -1355,4 +1485,21 @@ $("#cfg-save").onclick = () => {
   run(refresh);
 };
 
-run(refresh);
+const cfgDl = $("#cfg-dl-skill");
+if (cfgDl) cfgDl.onclick = () => {
+  downloadTextFile("SKILL.md", SKILL_MD_CONTENT);
+  toast("Đã tải SKILL.md! Vào gemini.google.com → Customize > Skills để tải lên.");
+};
+const cfgCp = $("#cfg-copy-skill");
+if (cfgCp) cfgCp.onclick = () => copyText(SKILL_MD_CONTENT, "Đã copy nội dung SKILL.md!");
+
+// Pure helpers exported for automated unit & parity testing
+window.__DMC_TEST__ = {
+  normMd, vnDate, daysBetween, b64enc, b64dec, archiveKeyOf,
+  currentLevel, roll, dueSkills, rngFrom,
+  stripJsonFence, parseSkillJson, aggregateFromQuestions,
+  gemini, historyEntry, buildSkillHandoffPrompt,
+  SKILL_MD_CONTENT, DOMAINS, S,
+};
+
+if (!window.__DMC_NO_AUTO_INIT__) run(refresh);

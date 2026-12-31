@@ -15,7 +15,7 @@ Người dùng đã đồng ý cho lệnh này tạo subagent để giải mù v
   Ghi kết quả vào `state/brief.md` (ghi đè). Người ra đề đọc brief này cùng lessons trước khi sinh.
   Chỗ reflect chấm khác session chính: KHÔNG tự sửa lịch sử; ghi vào "Ghi chú hệ thống" để trao đổi qua `/discuss`.
 
-## 1. Sinh (session chính — Gemini Neon/Carbon `High`/`Extra`, tương đương Opus)
+## 1. Sinh (session chính — Claude Opus 5.5 `High`; dự phòng Gemini Neon/Carbon `High`/`Extra`)
 Viết 1 candidate cho mỗi slot, cộng thêm ceil(n/4) slot dự phòng (domain khác, level nền) để bù đề bị loại.
 Mỗi candidate là một file JSON trong scratchpad (KHÔNG ghi vào repo khi chưa qua kiểm định):
 ```json

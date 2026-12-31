@@ -1,10 +1,10 @@
 # /weekly
 
-Lần chạy tổng hợp **Lớp 3** của phiên agent (Gemini Neon/Carbon `High`/`Extra`, tương đương Opus) mỗi tuần.
+Lần chạy tổng hợp **Lớp 3** mỗi tuần trên **Claude Opus 5.5 (`High` effort)** (dự phòng khi chạy phiên Gemini: Gemini Neon/Carbon `High`/`Extra`).
 Hằng ngày: **Lớp 1** (web app `docs/` + Gemini API) chấm nhanh, trả lời `/ask`, đối thoại Socratic và ghi `/discuss`; **Lớp 2** (Gemini Skill `/dmc-judge` trên Gemini App qua nút Handoff/Nhập JSON) thẩm định sâu và lưu `skill_review` vào `state/archive/*.json`. Lần chạy tuần này tổng hợp cả hai lớp, cập nhật hồ sơ và nạp đề cho tuần sau.
 
 1. `git pull origin main`, `python3 engine/dmc.py status`.
-2. **Reflect** theo `commands/restock.md` (bước Reflect, subagent **Gemini Helium `High`/`Extra`** tương đương Sonnet) trên mọi bài trong `state/archive/` kể từ dòng đầu của `state/brief.md`.
+2. **Reflect** theo `commands/restock.md` (bước Reflect, subagent độc lập theo cùng phiên hoặc **Gemini Helium `High`/`Extra`**) trên mọi bài trong `state/archive/` kể từ dòng đầu của `state/brief.md`.
    - Đối chiếu cả kết quả Lớp 1 (`feedback` / `grader: gemini:*`), phản biện Lớp 2 (`skill_review` / `gem_review`, nếu có) và mọi `appeal`.
    - Chỗ reflect chấm khác (hoặc Lớp 1 và Lớp 2 mâu thuẫn mà người dùng chưa bấm áp dụng): không tự sửa lịch sử; ghi vào `state/inbox.md` một mục "Chấm lại" để người dùng quyết qua web.
    - Ghi `state/brief.md`.
