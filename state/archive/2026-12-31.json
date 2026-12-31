@@ -79,5 +79,45 @@
   "skills_missed": [
     "marginal_thinking"
   ],
-  "notes": "Nắm vững nguyên lý chi phí cố định; tính nhẩm tốt nhưng lặp lại mẫu lỗi ngày 24/11: hiểu cơ chế ngoại tác biên bằng lời nhưng không chịu lượng hoá bằng số của đề."
+  "notes": "Nắm vững nguyên lý chi phí cố định; tính nhẩm tốt nhưng lặp lại mẫu lỗi ngày 24/11: hiểu cơ chế ngoại tác biên bằng lời nhưng không chịu lượng hoá bằng số của đề.",
+  "skill_review": {
+    "date": "2026-12-31",
+    "questions": [
+      {
+        "label": "1",
+        "verdict": "đạt",
+        "comment": "Tính đúng cả 5 giá trị T(n) và 4 giá trị ΔT(2..5), đủ trọn 4 ô then chốt. Tuy nhiên chỉ ghi 'Ra lãi biên: 70; 30; -10; -50', bỏ sót ô thường ΔT(1) = T(1) - T(0) = +110 dù đề đã quy ước T(0) = 0.",
+        "explicit_version": "n=1: T(1)=110, ΔT(1)=+110; n=2: T(2)=180, ΔT(2)=+70; n=3: T(3)=210, ΔT(3)=+30; n=4: T(4)=200, ΔT(4)=-10; n=5: T(5)=150, ΔT(5)=-50."
+      },
+      {
+        "label": "2",
+        "verdict": "một phần",
+        "comment": "Chọn đúng 3 thuyền nhưng chỉ nêu nhãn định tính ('lợi nhuận biên âm dù lợi nhuận từng thuyền vẫn dương'), không tách và lượng hoá hai vế (+50 lượng của thuyền 4 vs -60 = 3×(-20) lượng mất ở 3 thuyền cũ) như đề yêu cầu. Ngoài ra ghi 'cực đại 210' là tổng lãi trước thuê, trong khi đề hỏi tổng lãi ròng (110 lượng).",
+        "explicit_version": "Cử 3 thuyền để tối đa hoá tổng lãi ròng (T(3) = 210, lãi ròng = 210 - 100 = 110 lượng). Nếu cử thêm thuyền thứ 4: riêng thuyền 4 mang về L(4) = +50 lượng (> 0), nhưng làm tăng chờ đợi khiến 3 thuyền cũ mỗi thuyền giảm 20 lượng, tức mất 3 × (-20) = -60 lượng ngoại tác. Tổng lãi đổi +50 - 60 = -10 lượng, nên cả hội thiệt 10 lượng dù thuyền mới vẫn có lãi riêng."
+      },
+      {
+        "label": "3",
+        "verdict": "một phần",
+        "comment": "Đúng kết luận 'Không' nhưng giải thích 'vì tiền thuê là cố định, không phụ thuộc số thuyền' chỉ lặp lại dữ kiện đề; bỏ ngầm cơ chế toán học (trừ hằng số không làm đổi ΔT(n) hay thứ tự phương án) và chưa nhắc điều kiện chi phí chìm 'đã trả trước không hoàn lại'.",
+        "explicit_version": "Không đổi, vẫn tối ưu ở 3 thuyền. Vì tiền thuê 150 lượng là chi phí cố định đã trả trước không hoàn lại, không phụ thuộc vào n, nên khi trừ 150 lượng khỏi mọi phương án, lãi biên ròng ΔR(n) = [T(n)-150] - [T(n-1)-150] = ΔT(n) giữ nguyên và thứ tự các phương án không đổi (tại n = 3 lãi ròng đạt 210 - 150 = +60 lượng, vẫn cao nhất)."
+      }
+    ],
+    "result": "partial",
+    "agrees_with_tier1": false,
+    "tier1_critique": "Lớp 1 chấm chuẩn ở Câu 1 và Câu 2 (bắt đúng lỗi sót ΔT(1) và thiếu lượng hoá +50/-60). Tuy nhiên Lớp 1 quá nương tay ở Câu 3 (tự nhận ra bước bắc cầu bị để ngầm nhưng vẫn cho đạt, kéo kết quả gộp thành correct), đồng thời bỏ sót nhãn interpret_result và chi tiết trộn '210' (lãi trước thuê) với lãi ròng (110) ở Câu 2.",
+    "summary": "Nhìn ra đúng điểm tối ưu và trực giác chi phí cố định, nhưng bài làm quá tắt: sót ΔT(1), không lượng hoá phép tách ngoại tác (+50 vs -60) ở Câu 2 và để ngầm cơ chế giữ nguyên lãi biên lẫn tính chất chi phí chìm ở Câu 3.",
+    "takeaway": "Khi giải thích quyết định biên hoặc chi phí cố định, luôn viết tường minh phép tách số học (+ đóng góp đơn vị mới vs - tổn thất đè lên các đơn vị cũ) và câu bắc cầu tới lãi biên ΔT(n) thay vì dừng ở nhãn khái niệm.",
+    "skills_missed": [
+      "marginal_thinking",
+      "interpret_result"
+    ],
+    "notes_for_weekly": "Mẫu lỗi kết hợp marginal_thinking + interpret_result (dừng ở nhãn định tính, để ngầm bước bắc cầu, sót biên T(0)=0); lưu ý thiết kế đề câu 3 hiện chỉ xét n=1..5 và F=150<210 nên chưa tách được người hiểu chi phí chìm khỏi người chỉ nhớ 'chi phí cố định không đổi argmax'.",
+    "applied_to_history": false
+  },
+  "debrief_notes": [
+    {
+      "date": "2026-12-31",
+      "text": "[Gemini Skill] (31/12) Tái diễn lỗi lượng hoá ngoại tác (sau 24/11) và trình bày tắt bằng nhãn chung (interpret_result): chỉ nói 'lợi nhuận biên âm' và 'tiền thuê cố định' mà không bóc +50 vs -60 và không nối sang việc ΔT(n) bất biến; sót điểm biên ΔT(1) dù đề cho T(0)=0."
+    }
+  ]
 }
