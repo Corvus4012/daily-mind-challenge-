@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-31",
+  "pool_id": "20261226-d09-3df220",
+  "domain_id": 9,
+  "tag": "reason",
+  "level": 3,
+  "base_level": 3,
+  "rolled_level": 3,
+  "level_mode": "core",
+  "est_minutes": 10,
+  "format": "fill-in",
+  "skills": [
+    "marginal_thinking",
+    "opportunity_cost",
+    "interpret_result"
+  ],
+  "challenge_md": "Giả định từ thương cảng cổ: hội thương buôn cử `n` thuyền chở gạo qua eo sông hẹp. Càng nhiều thuyền, chờ bốc dỡ càng lâu, gạo hao càng nhiều.\n\n**Dữ kiện chốt:**\n- `n` nguyên từ 1 đến 5 thuyền (quy ước `T(0) = 0`).\n- Lãi **mỗi** thuyền: `L(n) = 130 − 20·n` (lượng bạc).\n- **Tổng lãi trước tiền thuê bến** của cả `n` thuyền: `T(n) = n × (130 − 20·n)`.\n- Tiền thuê bến cố định: **100 lượng**, đã trả trước không hoàn lại. **Tổng lãi ròng** `= T(n) − tiền thuê`.\n\n**Câu hỏi**\n1. Tính **tổng lãi trước tiền thuê** `T(n)` và **lãi biên** `ΔT(n) = T(n) − T(n−1)` cho `n = 1..5`.\n2. Cử mấy thuyền để tối đa hoá tổng lãi ròng? Dùng lập luận biên (tách phần thuyền mới mang về và phần các thuyền cũ bị giảm) giải thích vì sao không cử thêm thuyền sau mức tối ưu dù lãi riêng mỗi thuyền vẫn dương.\n3. Nếu tiền thuê cố định tăng lên **150 lượng** (đã trả trước không hoàn lại), số thuyền tối ưu có đổi không? Vì sao?",
+  "hints": [
+    "Tính từng dòng n = 1..5: L(n) là lãi MỖI thuyền, còn T(n) = n × L(n) là TỔNG của cả n thuyền.",
+    "Câu 2: tại mức n ngay sau tối ưu, so sánh tiền chính thuyền mới kiếm được với tổng tiền mất đi ở các thuyền đã có (mỗi thuyền giảm 20 lượng).",
+    "Câu 3: tiền thuê cố định đã trả trước không đổi theo n thì có làm thay đổi hiệu ΔT(n) không?"
+  ],
+  "hints_revealed": 0,
+  "answer_key_b64": "MS4gQuG6o25nIHTDrW5oIChsxrDhu6NuZyBi4bqhYyk6Ci0gbiA9IDE6IEwoMSkgPSAxMTA7IFQoMSkgPSAxMTA7IM6UVCgxKSA9ICsxMTAuCi0gbiA9IDI6IEwoMikgPSA5MDsgVCgyKSA9IDE4MDsgzpRUKDIpID0gKzcwLgotIG4gPSAzOiBMKDMpID0gNzA7IFQoMykgPSAyMTA7IM6UVCgzKSA9ICszMC4KLSBuID0gNDogTCg0KSA9IDUwOyBUKDQpID0gMjAwOyDOlFQoNCkgPSDiiJIxMC4KLSBuID0gNTogTCg1KSA9IDMwOyBUKDUpID0gMTUwOyDOlFQoNSkgPSDiiJI1MC4KMi4gSOG7mWkgbsOqbiBj4butICoqMyB0aHV54buBbioqIChUKDMpID0gMjEwLCBsw6NpIHLDsm5nID0gMTEwIGzGsOG7o25nKS4KTOG6rXAgbHXhuq1uIGJpw6puIGtoaSB0aMOqbSB0aHV54buBbiB0aOG7qSA0OiBjaMOtbmggdGh1eeG7gW4gdGjhu6kgNCBtYW5nIHbhu4EgKiorNTAgbMaw4bujbmcgYuG6oWMqKiAoYEwoNCkgPSA1MCA+IDBgKSwgbmjGsG5nIHPhu7EgY8OzIG3hurd0IGPhu6dhIG7DsyBsw6BtIHTEg25nIHRo4budaSBnaWFuIGNo4budIGtoaeG6v24gKiozIHRodXnhu4FuIHRyxrDhu5tjIMSRw7MgZ2nhuqNtIDIwIGzGsOG7o25nIG3hu5dpIHRodXnhu4FuKiogKD0gKiriiJI2MCBsxrDhu6NuZyoqIG5nb+G6oWkgdMOhYykuIFThu5VuZyBsw6NpIGPhuqMgaOG7mWkgxJHhu5VpIGArNTAg4oiSIDYwID0g4oiSMTAgbMaw4bujbmcgYuG6oWNgLCBuw6puIGPhu60gdGjDqm0gdGh1eeG7gW4gdGjhu6kgNCBsw6BtIGPhuqMgaOG7mWkgdGhp4buHdCAxMCBsxrDhu6NuZy4KMy4gKipLaMO0bmcgxJHhu5VpKiosIHbhuqtuIHThu5FpIMawdSDhu58gKiozIHRodXnhu4FuKiouIFbDrCB0aeG7gW4gdGh1w6ogMTUwIGzGsOG7o25nIGzDoCBjaGkgcGjDrSBj4buRIMSR4buLbmggxJHDoyB0cuG6oyB0csaw4bubYyBraMO0bmcgaG/DoG4gbOG6oWksIGtow7RuZyBwaOG7pSB0aHXhu5ljIHbDoG8gYG5gIG7Dqm4gY2jhu4kgdHLhu6sgxJHhu4F1IG3hu5l0IGjhurFuZyBz4buRIGto4buPaSBt4buNaSBwaMawxqFuZyDDoW4gdsOgIGtow7RuZyBsw6BtIHRoYXkgxJHhu5VpIGzDo2kgYmnDqm4gYM6UVChuKWAgKHThuqFpIG4gPSAzIHThu5VuZyBsw6NpIHLDsm5nIMSR4bqhdCBgMjEwIOKIkiAxNTAgPSArNjAgbMaw4bujbmdgLCB24bqrbiBsw6AgbeG7qWMgY2FvIG5o4bqldCku",
+  "rubric_b64": "Q8OidSAxICgxMCDDtDogNSBnacOhIHRy4buLIFQobikgdsOgIDUgZ2nDoSB0cuG7iyDOlFQobikpOiDDlCB0aGVuIGNo4buRdCBsw6AgVCgzKT0yMTAsIFQoNCk9MjAwLCDOlFQoMyk9KzMwLCDOlFQoNCk94oiSMTAuIEPDoWMgw7QgY8OybiBs4bqhaSBsw6Agw7QgdGjGsOG7nW5nLiDDgXAgY2h14bqpbiBjaOG6pW0gYuG6o25nLgpDw6J1IDIgxJHhuqF0OiBjaOG7jW4gxJHDum5nIDMgdGh1eeG7gW4gVsOAIGzGsOG7o25nIGhvw6EgxJHDum5nIGzhuq1wIGx14bqtbiBiacOqbiAoKzUwIGzGsOG7o25nIGPhu6dhIHRodXnhu4FuIDQgdnMg4oiSNjAgPSAzw5cyMCBsxrDhu6NuZyBt4bqldCDhu58gMyB0aHV54buBbiBjxakg4oaSIHLDsm5nIOKIkjEwKS4gTeG7mXQgcGjhuqduOiBjaOG7jW4gxJHDum5nIDMgdGh1eeG7gW4gbmjGsG5nIGNo4buJIG7Ds2kgJ3Thu5VuZyBnaeG6o20gdOG7qyAyMTAgeHXhu5FuZyAyMDAnIG3DoCBraMO0bmcgdMOhY2ggY29uIHPhu5EgKzUwIHbDoCDiiJI2MC4KQ8OidSAzIMSR4bqhdDogdHLhuqMgbOG7nWkgS2jDtG5nIMSR4buVaSArIG7DqnUgxJHDum5nIGPGoSBjaOG6vyBjaGkgcGjDrSBj4buRIMSR4buLbmggxJHDoyB0cuG6oyB0csaw4bubYyBraMO0bmcgcGjhu6UgdGh14buZYyB2w6BvIG4gbsOqbiBraMO0bmcgbMOgbSB0aGF5IMSR4buVaSBsw6NpIGJpw6puIM6UVChuKSBoYXkgdGjhu6kgdOG7sSBjw6FjIHBoxrDGoW5nIMOhbi4gTeG7mXQgcGjhuqduOiDEkcO6bmcga+G6v3QgbHXhuq1uIG5oxrBuZyBnaeG6o2kgdGjDrWNoIG3GoSBo4buTLgpH4buZcDogY29ycmVjdCA9IG3hu41pIGPDonUgxJHhuqF0LCBob+G6t2MgMiDEkeG6oXQgKyAxIG3hu5l0IHBo4bqnbjsgcGFydGlhbCA9IDHigJMyIGPDonUgxJHhuqF0IChob+G6t2MgMCDEkeG6oXQgKyDiiaUyIG3hu5l0IHBo4bqnbik7IGluY29ycmVjdCA9IGPDsm4gbOG6oWku",
+  "review": {
+    "solver_model": "gemini-flash",
+    "first_solve_match": true,
+    "revised": true,
+    "issues": [
+      {
+        "type": "answer_error",
+        "severity": 2,
+        "detail": "rubric câu 3 đòi kiểm tra lợi nhuận ròng > 0 dù chi phí cố định là chi phí chìm đã trả trước"
+      },
+      {
+        "type": "level_mismatch",
+        "severity": 2,
+        "detail": "câu 2 lộ luôn 'bỏ thuyền 4' trong câu hỏi"
+      }
+    ]
+  },
+  "status": "submitted",
+  "extra": false,
+  "user_answer": "1.\nLãi trước tiền thuê: 110; 180; 210; 200; 150. Ra lãi biên: 70; 30; -10; -50.\n2.  Cử 3 thuyền để đạt cực đại 210, nếu cử thêm thuyền sau mức tôi ưu, lợi nhuận biên âm dù lợi nhuận từng thuyền vẫn dương.\n3. Không, vì tiền thuê là cố định, không phụ thuộc số thuyền.",
+  "grading": "Câu 1: đạt — Bạn tính đúng cả 5 giá trị tổng lãi T(n) = [110, 180, 210, 200, 150], đạt trọn vẹn cả 2 ô then chốt T(3)=210 và T(4)=200. Ở phần lãi biên, bạn tính đúng ΔT(2)=70, ΔT(3)=30, ΔT(4)=-10, ΔT(5)=-50 (đạt cả 2 ô then chốt ΔT(3)=+30 và ΔT(4)=-10), nhưng trích nguyên văn bạn chỉ ghi 'Ra lãi biên: 70; 30; -10; -50', tức bỏ quên giá trị đầu tiên ΔT(1) = T(1) - T(0) = 110 - 0 = 110. Bạn đạt 4/4 ô then chốt và 5/6 ô thường (83,3%), theo rubric câu bảng xếp loại Đạt.\nCâu 2: một phần — Bạn chọn đúng số thuyền tối ưu là 3 ('Cử 3 thuyền để đạt cực đại 210'). Tuy nhiên, đề yêu cầu: 'Dùng lập luận biên (tách phần thuyền mới mang về và phần các thuyền cũ bị giảm) giải thích...', bạn chỉ nêu nhận xét định tính: 'nếu cử thêm thuyền sau mức tôi ưu, lợi nhuận biên âm dù lợi nhuận từng thuyền vẫn dương'. Bạn không lượng hoá phép so sánh giữa phần thuyền thứ 4 mang lại (+50) và phần hao hụt áp lên 3 thuyền trước đó (-60 = 3 × -20).\nCâu 3: đạt — Bạn trả lời đúng 'Không' và chỉ ra tiền đề cốt lõi: 'vì tiền thuê là cố định, không phụ thuộc số thuyền'. Cơ chế logic đúng: vì chi phí cố định là một hằng số F = 150 đối với mọi n, hiệu số [T(n) - 150] - [T(n-1) - 150] vẫn đúng bằng ΔT(n), nên không làm thay đổi điểm cực đại. Bước bắc cầu từ 'không phụ thuộc số thuyền' sang 'lãi biên không đổi' được bạn để ngầm nên cần viết lại bản tường minh.",
+  "feedback": {
+    "questions": [
+      {
+        "label": "Câu 1",
+        "verdict": "đạt",
+        "comment": "Bạn tính đúng cả 5 giá trị tổng lãi T(n) = [110, 180, 210, 200, 150], đạt trọn vẹn cả 2 ô then chốt T(3)=210 và T(4)=200. Ở phần lãi biên, bạn tính đúng ΔT(2)=70, ΔT(3)=30, ΔT(4)=-10, ΔT(5)=-50 (đạt cả 2 ô then chốt ΔT(3)=+30 và ΔT(4)=-10), nhưng trích nguyên văn bạn chỉ ghi 'Ra lãi biên: 70; 30; -10; -50', tức bỏ quên giá trị đầu tiên ΔT(1) = T(1) - T(0) = 110 - 0 = 110. Bạn đạt 4/4 ô then chốt và 5/6 ô thường (83,3%), theo rubric câu bảng xếp loại Đạt.",
+        "explicit_version": "Bảng tính đầy đủ 10 giá trị:\\n- n = 1: L(1) = 130 - 20(1) = 110; T(1) = 1 × 110 = 110; ΔT(1) = T(1) - T(0) = 110 - 0 = +110\\n- n = 2: L(2) = 130 - 20(2) = 90; T(2) = 2 × 90 = 180; ΔT(2) = 180 - 110 = +70\\n- n = 3: L(3) = 130 - 20(3) = 70; T(3) = 3 × 70 = 210; ΔT(3) = 210 - 180 = +30\\n- n = 4: L(4) = 130 - 20(4) = 50; T(4) = 4 × 50 = 200; ΔT(4) = 200 - 210 = -10\\n- n = 5: L(5) = 130 - 20(5) = 30; T(5) = 5 × 30 = 150; ΔT(5) = 150 - 200 = -50"
+      },
+      {
+        "label": "Câu 2",
+        "verdict": "một phần",
+        "comment": "Bạn chọn đúng số thuyền tối ưu là 3 ('Cử 3 thuyền để đạt cực đại 210'). Tuy nhiên, đề yêu cầu: 'Dùng lập luận biên (tách phần thuyền mới mang về và phần các thuyền cũ bị giảm) giải thích...', bạn chỉ nêu nhận xét định tính: 'nếu cử thêm thuyền sau mức tôi ưu, lợi nhuận biên âm dù lợi nhuận từng thuyền vẫn dương'. Bạn không lượng hoá phép so sánh giữa phần thuyền thứ 4 mang lại (+50) và phần hao hụt áp lên 3 thuyền trước đó (-60 = 3 × -20).",
+        "explicit_version": "Khi hội cử thêm thuyền thứ 4:\\n- Thuyền thứ 4 tự tạo ra lãi: L(4) = 130 - 20 × 4 = +50 lượng bạc.\\n- Sự xuất hiện của thuyền thứ 4 làm giảm lãi của mỗi thuyền đi 20 lượng bạc. Do đó, 3 thuyền trước đó bị giảm tổng cộng: 3 × (-20) = -60 lượng bạc (ngoại tác tiêu cực nội bộ).\\n- Lãi biên ròng của việc thêm thuyền thứ 4: ΔT(4) = +50 + (-60) = -10 lượng bạc.\\nVì phần mất đi của 3 thuyền cũ (-60) lớn hơn phần đóng góp của thuyền mới (+50), tổng lãi của cả hội giảm 10 lượng bạc dù riêng thuyền thứ 4 vẫn có lãi dương 50 lượng."
+      },
+      {
+        "label": "Câu 3",
+        "verdict": "đạt",
+        "comment": "Bạn trả lời đúng 'Không' và chỉ ra tiền đề cốt lõi: 'vì tiền thuê là cố định, không phụ thuộc số thuyền'. Cơ chế logic đúng: vì chi phí cố định là một hằng số F = 150 đối với mọi n, hiệu số [T(n) - 150] - [T(n-1) - 150] vẫn đúng bằng ΔT(n), nên không làm thay đổi điểm cực đại. Bước bắc cầu từ 'không phụ thuộc số thuyền' sang 'lãi biên không đổi' được bạn để ngầm nên cần viết lại bản tường minh.",
+        "explicit_version": "Số thuyền tối ưu không đổi (vẫn là 3 thuyền).\\nCơ chế: Tiền thuê 150 lượng là chi phí chìm cố định không phụ thuộc vào n. Khi trừ 150 lượng vào mọi mức n, lãi ròng mới là R(n) = T(n) - 150. Lãi biên ròng mới là ΔR(n) = R(n) - R(n-1) = [T(n) - 150] - [T(n-1) - 150] = T(n) - T(n-1) = ΔT(n). Vì lãi biên của từng bước không đổi, thứ tự so sánh giữa các phương án không đổi, n = 3 vẫn đem lại lãi ròng cao nhất (210 - 150 = 60 lượng bạc)."
+      }
+    ],
+    "result": "correct",
+    "headline": "Tính đúng điểm tối ưu và nhận diện chuẩn chi phí cố định, nhưng tái diễn lỗi không lượng hoá ngoại tác biên.",
+    "takeaway": "Khi giải thích quyết định biên có hiệu ứng ngoại tác, luôn bóc tách thành 2 con số cụ thể: phần giá trị đơn vị mới tự mang lại (+) và tổng phần suy giảm gây ra cho toàn bộ các đơn vị hiện hữu (-).",
+    "skills_missed": [
+      "marginal_thinking"
+    ],
+    "notes": "Nắm vững nguyên lý chi phí cố định; tính nhẩm tốt nhưng lặp lại mẫu lỗi ngày 24/11: hiểu cơ chế ngoại tác biên bằng lời nhưng không chịu lượng hoá bằng số của đề.",
+    "model": "gemini-flash-latest"
+  },
+  "grader": "gemini:gemini-flash-latest",
+  "result": "correct",
+  "skills_missed": [
+    "marginal_thinking"
+  ],
+  "notes": "Nắm vững nguyên lý chi phí cố định; tính nhẩm tốt nhưng lặp lại mẫu lỗi ngày 24/11: hiểu cơ chế ngoại tác biên bằng lời nhưng không chịu lượng hoá bằng số của đề."
+}
