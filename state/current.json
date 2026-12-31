@@ -1,49 +1,45 @@
 {
-  "date": "2026-12-04",
-  "pool_id": "20261025-d07-f3c7e7",
-  "domain_id": 7,
+  "date": "2026-12-31",
+  "pool_id": "20261226-d09-3df220",
+  "domain_id": 9,
   "tag": "reason",
-  "level": 2,
-  "base_level": 4,
-  "rolled_level": 5,
-  "level_mode": "stretch",
-  "est_minutes": 9,
-  "format": "spot-flaw",
+  "level": 3,
+  "base_level": 3,
+  "rolled_level": 3,
+  "level_mode": "core",
+  "est_minutes": 10,
+  "format": "fill-in",
   "skills": [
-    "consistency_check",
-    "hidden_premise"
+    "marginal_thinking",
+    "opportunity_cost",
+    "interpret_result"
   ],
-  "challenge_md": "Một quỹ học bổng công bố ba nguyên tắc, áp dụng theo đúng thứ tự:\n1. Chỉ xét học sinh có điểm trung bình từ 7,0 trở lên.\n2. Trong số người đủ điều kiện, ưu tiên người có thu nhập bình quân đầu người của gia đình thấp hơn.\n3. Mỗi xã nhận tối đa 1 suất.\n\nNăm nay có 2 suất. Hồ sơ (giả định của đề; thu nhập tính bằng triệu đồng/người/tháng):\n\n| Học sinh | Điểm TB | Thu nhập | Xã |\n|---|---|---|---|\n| An | 8,5 | 1,2 | M |\n| Bình | 6,8 | 0,9 | N |\n| Chi | 7,2 | 1,0 | M |\n| Dũng | 7,6 | 1,5 | N |\n| Em | 9,0 | 2,0 | P |\n\nHội đồng trao học bổng cho An và Dũng.\n\n**Câu hỏi**\n1. Áp dụng đúng ba nguyên tắc, ai nhận 2 suất? Ghi từng bước loại hoặc chọn.\n2. Quyết định của hội đồng mâu thuẫn với nguyên tắc nào, ở hồ sơ nào? Viết thêm một tiêu chí (một câu) và nói nó được chen vào bước nào, sao cho bộ nguyên tắc mới, áp dụng cho cả 5 hồ sơ, cho ra đúng An và Dũng.\n3. Một thành viên phản đối: *\"Nguyên tắc 2 ưu tiên người khó khăn nhất, Bình nghèo nhất nên phải được chọn.\"* Lập luận này sai ở đâu?",
+  "challenge_md": "Giả định từ thương cảng cổ: hội thương buôn cử `n` thuyền chở gạo qua eo sông hẹp. Càng nhiều thuyền, chờ bốc dỡ càng lâu, gạo hao càng nhiều.\n\n**Dữ kiện chốt:**\n- `n` nguyên từ 1 đến 5 thuyền (quy ước `T(0) = 0`).\n- Lãi **mỗi** thuyền: `L(n) = 130 − 20·n` (lượng bạc).\n- **Tổng lãi trước tiền thuê bến** của cả `n` thuyền: `T(n) = n × (130 − 20·n)`.\n- Tiền thuê bến cố định: **100 lượng**, đã trả trước không hoàn lại. **Tổng lãi ròng** `= T(n) − tiền thuê`.\n\n**Câu hỏi**\n1. Tính **tổng lãi trước tiền thuê** `T(n)` và **lãi biên** `ΔT(n) = T(n) − T(n−1)` cho `n = 1..5`.\n2. Cử mấy thuyền để tối đa hoá tổng lãi ròng? Dùng lập luận biên (tách phần thuyền mới mang về và phần các thuyền cũ bị giảm) giải thích vì sao không cử thêm thuyền sau mức tối ưu dù lãi riêng mỗi thuyền vẫn dương.\n3. Nếu tiền thuê cố định tăng lên **150 lượng** (đã trả trước không hoàn lại), số thuyền tối ưu có đổi không? Vì sao?",
   "hints": [
-    "Lọc theo nguyên tắc 1 trước, rồi mới xếp theo thu nhập.",
-    "So An với người cùng xã với An.",
-    "Câu 3: nguyên tắc 2 áp dụng cho nhóm người nào?"
+    "Tính từng dòng n = 1..5: L(n) là lãi MỖI thuyền, còn T(n) = n × L(n) là TỔNG của cả n thuyền.",
+    "Câu 2: tại mức n ngay sau tối ưu, so sánh tiền chính thuyền mới kiếm được với tổng tiền mất đi ở các thuyền đã có (mỗi thuyền giảm 20 lượng).",
+    "Câu 3: tiền thuê cố định đã trả trước không đổi theo n thì có làm thay đổi hiệu ΔT(n) không?"
   ],
   "hints_revealed": 0,
-  "answer_key_b64": "MS4gTmd1ecOqbiB04bqvYyAxIGxv4bqhaSBCw6xuaCAoNiw4KS4gQ8OybiBBbiwgQ2hpLCBExaluZywgRW0uIFjhur9wIHRoZW8gdGh1IG5o4bqtcCB0xINuZyBk4bqnbjogQ2hpIDEsMCAoTSksIEFuIDEsMiAoTSksIETFqW5nIDEsNSAoTiksIEVtIDIsMCAoUCkuIENo4buNbiBDaGk7IEFuIGLhu4sgbG/huqFpIHbDrCB4w6MgTSDEkcOjIGPDsyBzdeG6pXQgKG5ndXnDqm4gdOG6r2MgMyk7IGNo4buNbiBExaluZy4gS+G6v3QgcXXhuqM6IENoaSB2w6AgRMWpbmcuCjIuIE3DonUgdGh14bqrbiB24bubaSBuZ3V5w6puIHThuq9jIDIg4bufIGjhu5Mgc8ahIEFuIHbDoCBDaGk6IGPDuW5nIHjDoyBNLCBDaGkgdGh1IG5o4bqtcCB0aOG6pXAgaMahbiAoMSwwIDwgMSwyKSBuw6puIHBo4bqjaSDEkcaw4bujYyBjaOG7jW4gdHLGsOG7m2MgQW4uIFRpw6p1IGNow60gbmfhuqdtIGPDsyB0aOG7gyBsw6A6ICJHaeG7r2Egbmjhu69uZyBuZ8aw4budaSBjw7luZyB4w6MsIMawdSB0acOqbiDEkWnhu4NtIHRydW5nIGLDrG5oIGNhbyBoxqFuIiAoQW4gOCw1ID4gQ2hpIDcsMikuIENo4bqlcCBuaOG6rW4gbeG7jWkgdGnDqnUgY2jDrSBraGnhur9uIEFuIHRo4bqvbmcgQ2hpIG3DoCB24bqrbiBnaeG7ryBExaluZywgdsOtIGThu6UgIsawdSB0acOqbiDEkWnhu4NtIGNhbyBoxqFuIHRyxrDhu5tjLCBy4buTaSBt4bubaSB4w6l0IHRodSBuaOG6rXAiIOKAlCBuaMawbmcga2hpIMSRw7MgRW0gKDksMCkgc+G6vSBsw6puIHRyxrDhu5tjIETFqW5nLCBuw6puIHRpw6p1IGNow60ga2nhu4N1IG7DoHkgcGjhuqNpIGtp4buDbSBs4bqhaSB24bubaSBj4bqjIGRhbmggc8OhY2guCjMuIE5ndXnDqm4gdOG6r2MgMiBjaOG7iSB44bq/cCBo4bqhbmcgbmfGsOG7nWkgxJHDoyBxdWEgbmd1ecOqbiB04bqvYyAxOyBCw6xuaCBi4buLIGxv4bqhaSDhu58gYsaw4bubYyAxIG7Dqm4ga2jDtG5nIMSRxrDhu6NjIMSRxrBhIHbDoG8gc28gc8OhbmggdGh1IG5o4bqtcC4gTmfGsOG7nWkgcGjhuqNuIMSR4buRaSBi4buPIHF1YSB0aOG7qSB04buxIMOhcCBk4bulbmcu",
-  "rubric_b64": "Q8OidSAxIMSR4bqhdDogQ2hpIHbDoCBExaluZywgY8OzIGLGsOG7m2MgbG/huqFpIELDrG5oIChOVDEpIHbDoCBsb+G6oWkgQW4gZG8gTlQzLiBN4buZdCBwaOG6p246IMSRw7puZyBr4bq/dCBxdeG6oywgdGhp4bq/dSBixrDhu5tjLCBob+G6t2MgxJHDum5nIGLGsOG7m2MgbcOgIHNhaSBt4buZdCBuZ8aw4budaS4KQ8OidSAyOiBjaOG6pXAgbmjhuq1uIG3hu41pIHRpw6p1IGNow60gY2hvIHJhIMSRw7puZyB7QW4sIETFqW5nfSBraGkga2nhu4NtIHRyw6puIGPhuqMgNSBo4buTIHPGoSAoduG7iyB0csOtIGNoZW4gcGjhuqNpIG7Ds2kgcsO1KTsgdOG7qyBjaOG7kWkgdGnDqnUgY2jDrSDEkeG6qXkgRW0gbMOqbi4gw5QgdGhlbiBjaOG7kXQgbMOgIChpKSBjaOG7iSByYSBtw6J1IHRodeG6q24gTlQyIOG7nyBj4bq3cCBBbuKAk0NoaTsgKGlpKSBt4buZdCB0acOqdSBjaMOtIGzDoG0gcXV54bq/dCDEkeG7i25oIG5o4bqldCBxdcOhbiBWw4AgxJHDoyDEkcaw4bujYyBraeG7g20gduG7m2kgY+G6oyBkYW5oIHPDoWNoICh24bqrbiByYSBBbiArIETFqW5nKS4gxJDhuqF0OiBj4bqjIGhhaS4gTeG7mXQgcGjhuqduOiAoaSkgxJHDum5nLCB0acOqdSBjaMOtIMSR4buBIHh14bqldCBsw6BtIHRoYXkgxJHhu5VpIG5nxrDhu51pIHRo4bupIGhhaSAodsOtIGThu6UgIsawdSB0acOqbiDEkWnhu4NtIGNhbyIga2hp4bq/biBFbSB0aOG6r25nIETFqW5nKSBtw6Aga2jDtG5nIG5o4bqtbiByYS4KQ8OidSAzIMSR4bqhdDogbsOqdSBOVDIgY2jhu4kgw6FwIGThu6VuZyBzYXUgTlQxIC8gQsOsbmggxJHDoyBi4buLIGxv4bqhaS4KQuG6q3kgY2jDrW5oOiB0acOqdSBjaMOtIG5n4bqnbSAixrB1IHRpw6puIMSRaeG7g20gY2FvIiBuw7NpIGNodW5nLCBraMO0bmcga2nhu4NtIGzhuqFpIHbhu5tpIEVtLgpH4buZcDogY29ycmVjdCA9IG3hu41pIGPDonUgxJHhuqF0LCBob+G6t2MgMiDEkeG6oXQgKyAxIG3hu5l0IHBo4bqnbjsgcGFydGlhbCA9IDHigJMyIGPDonUgxJHhuqF0OyBpbmNvcnJlY3QgPSBraMO0bmcgY8OidSBuw6BvIMSR4bqhdC4=",
+  "answer_key_b64": "MS4gQuG6o25nIHTDrW5oIChsxrDhu6NuZyBi4bqhYyk6Ci0gbiA9IDE6IEwoMSkgPSAxMTA7IFQoMSkgPSAxMTA7IM6UVCgxKSA9ICsxMTAuCi0gbiA9IDI6IEwoMikgPSA5MDsgVCgyKSA9IDE4MDsgzpRUKDIpID0gKzcwLgotIG4gPSAzOiBMKDMpID0gNzA7IFQoMykgPSAyMTA7IM6UVCgzKSA9ICszMC4KLSBuID0gNDogTCg0KSA9IDUwOyBUKDQpID0gMjAwOyDOlFQoNCkgPSDiiJIxMC4KLSBuID0gNTogTCg1KSA9IDMwOyBUKDUpID0gMTUwOyDOlFQoNSkgPSDiiJI1MC4KMi4gSOG7mWkgbsOqbiBj4butICoqMyB0aHV54buBbioqIChUKDMpID0gMjEwLCBsw6NpIHLDsm5nID0gMTEwIGzGsOG7o25nKS4KTOG6rXAgbHXhuq1uIGJpw6puIGtoaSB0aMOqbSB0aHV54buBbiB0aOG7qSA0OiBjaMOtbmggdGh1eeG7gW4gdGjhu6kgNCBtYW5nIHbhu4EgKiorNTAgbMaw4bujbmcgYuG6oWMqKiAoYEwoNCkgPSA1MCA+IDBgKSwgbmjGsG5nIHPhu7EgY8OzIG3hurd0IGPhu6dhIG7DsyBsw6BtIHTEg25nIHRo4budaSBnaWFuIGNo4budIGtoaeG6v24gKiozIHRodXnhu4FuIHRyxrDhu5tjIMSRw7MgZ2nhuqNtIDIwIGzGsOG7o25nIG3hu5dpIHRodXnhu4FuKiogKD0gKiriiJI2MCBsxrDhu6NuZyoqIG5nb+G6oWkgdMOhYykuIFThu5VuZyBsw6NpIGPhuqMgaOG7mWkgxJHhu5VpIGArNTAg4oiSIDYwID0g4oiSMTAgbMaw4bujbmcgYuG6oWNgLCBuw6puIGPhu60gdGjDqm0gdGh1eeG7gW4gdGjhu6kgNCBsw6BtIGPhuqMgaOG7mWkgdGhp4buHdCAxMCBsxrDhu6NuZy4KMy4gKipLaMO0bmcgxJHhu5VpKiosIHbhuqtuIHThu5FpIMawdSDhu58gKiozIHRodXnhu4FuKiouIFbDrCB0aeG7gW4gdGh1w6ogMTUwIGzGsOG7o25nIGzDoCBjaGkgcGjDrSBj4buRIMSR4buLbmggxJHDoyB0cuG6oyB0csaw4bubYyBraMO0bmcgaG/DoG4gbOG6oWksIGtow7RuZyBwaOG7pSB0aHXhu5ljIHbDoG8gYG5gIG7Dqm4gY2jhu4kgdHLhu6sgxJHhu4F1IG3hu5l0IGjhurFuZyBz4buRIGto4buPaSBt4buNaSBwaMawxqFuZyDDoW4gdsOgIGtow7RuZyBsw6BtIHRoYXkgxJHhu5VpIGzDo2kgYmnDqm4gYM6UVChuKWAgKHThuqFpIG4gPSAzIHThu5VuZyBsw6NpIHLDsm5nIMSR4bqhdCBgMjEwIOKIkiAxNTAgPSArNjAgbMaw4bujbmdgLCB24bqrbiBsw6AgbeG7qWMgY2FvIG5o4bqldCku",
+  "rubric_b64": "Q8OidSAxICgxMCDDtDogNSBnacOhIHRy4buLIFQobikgdsOgIDUgZ2nDoSB0cuG7iyDOlFQobikpOiDDlCB0aGVuIGNo4buRdCBsw6AgVCgzKT0yMTAsIFQoNCk9MjAwLCDOlFQoMyk9KzMwLCDOlFQoNCk94oiSMTAuIEPDoWMgw7QgY8OybiBs4bqhaSBsw6Agw7QgdGjGsOG7nW5nLiDDgXAgY2h14bqpbiBjaOG6pW0gYuG6o25nLgpDw6J1IDIgxJHhuqF0OiBjaOG7jW4gxJHDum5nIDMgdGh1eeG7gW4gVsOAIGzGsOG7o25nIGhvw6EgxJHDum5nIGzhuq1wIGx14bqtbiBiacOqbiAoKzUwIGzGsOG7o25nIGPhu6dhIHRodXnhu4FuIDQgdnMg4oiSNjAgPSAzw5cyMCBsxrDhu6NuZyBt4bqldCDhu58gMyB0aHV54buBbiBjxakg4oaSIHLDsm5nIOKIkjEwKS4gTeG7mXQgcGjhuqduOiBjaOG7jW4gxJHDum5nIDMgdGh1eeG7gW4gbmjGsG5nIGNo4buJIG7Ds2kgJ3Thu5VuZyBnaeG6o20gdOG7qyAyMTAgeHXhu5FuZyAyMDAnIG3DoCBraMO0bmcgdMOhY2ggY29uIHPhu5EgKzUwIHbDoCDiiJI2MC4KQ8OidSAzIMSR4bqhdDogdHLhuqMgbOG7nWkgS2jDtG5nIMSR4buVaSArIG7DqnUgxJHDum5nIGPGoSBjaOG6vyBjaGkgcGjDrSBj4buRIMSR4buLbmggxJHDoyB0cuG6oyB0csaw4bubYyBraMO0bmcgcGjhu6UgdGh14buZYyB2w6BvIG4gbsOqbiBraMO0bmcgbMOgbSB0aGF5IMSR4buVaSBsw6NpIGJpw6puIM6UVChuKSBoYXkgdGjhu6kgdOG7sSBjw6FjIHBoxrDGoW5nIMOhbi4gTeG7mXQgcGjhuqduOiDEkcO6bmcga+G6v3QgbHXhuq1uIG5oxrBuZyBnaeG6o2kgdGjDrWNoIG3GoSBo4buTLgpH4buZcDogY29ycmVjdCA9IG3hu41pIGPDonUgxJHhuqF0LCBob+G6t2MgMiDEkeG6oXQgKyAxIG3hu5l0IHBo4bqnbjsgcGFydGlhbCA9IDHigJMyIGPDonUgxJHhuqF0IChob+G6t2MgMCDEkeG6oXQgKyDiiaUyIG3hu5l0IHBo4bqnbik7IGluY29ycmVjdCA9IGPDsm4gbOG6oWku",
   "review": {
-    "solver_model": "sonnet",
+    "solver_model": "gemini-flash",
     "first_solve_match": true,
     "revised": true,
     "issues": [
       {
-        "type": "ambiguity",
-        "severity": 2,
-        "detail": "câu 2 không nói tiêu chí chen ở bước nào và phải tái tạo cả An+Dũng"
-      },
-      {
         "type": "answer_error",
-        "severity": 1,
-        "detail": "rubric chưa nói chấp nhận mọi tiêu chí cho ra {An, Dũng}"
+        "severity": 2,
+        "detail": "rubric câu 3 đòi kiểm tra lợi nhuận ròng > 0 dù chi phí cố định là chi phí chìm đã trả trước"
       },
       {
-        "type": "bias",
-        "severity": 1,
-        "detail": "'có lẽ đã ngầm dùng tiêu chí' gợi hướng"
+        "type": "level_mismatch",
+        "severity": 2,
+        "detail": "câu 2 lộ luôn 'bỏ thuyền 4' trong câu hỏi"
       }
     ]
   },
-  "status": "submitted",
+  "status": "open",
   "extra": false
 }
